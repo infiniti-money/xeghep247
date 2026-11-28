@@ -13,3 +13,5 @@ Mỗi lượt kiểm tra main/PR/CI trước, thực hiện mã nguồn thực t
 P4: Chặn tìm chuyến giả, đăng chuyến và đăng nhập khi API chưa sẵn sàng; fixture chuyến chỉ trong tests. Giao diện chi tiết/ghế sẽ nối lại với dữ liệu API thật. Chờ CI và kiểm thử trình duyệt.
 
 P3/P4: thêm kiểm tra health API HTTPS, timeout, xác minh service/database và trạng thái kết nối trên UI. Không mở giao dịch dựa vào health. Chờ CI; API nghiệp vụ và auth vẫn chưa triển khai.
+
+P3/P4: Worker GET /trips/search validation contract for three services; invalid input 400, valid input 503 until privacy-safe database query is connected. Added backend CI tests. Pending CI, database RPC, CORS and frontend integration; no real search yet.
