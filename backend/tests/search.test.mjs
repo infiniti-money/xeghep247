@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/index.ts';
+import {parseSearch} from '../src/search.ts';
+const url=(overrides={})=>new URL('https://api.example/trips/search?'+new URLSearchParams({service:'passenger',origin:'Hà Nội',destination:'Hải Phòng',date:'2026-12-01',quantity:'2',...overrides}));
+test('valid search for three services',()=>{for(const service of ['cargo','passenger','tourism'])assert.equal(parseSearch(url({service})).service,service);});
+test('reject malformed inputs',()=>{for(const p of [{service:'other'},{origin:' '},{destination:'Hà Nội'},{date:'2026-02-30'},{quantity:'0'},{quantity:'1.5'},{quantity:'101'},{quantity:'Infinity'}])assert.equal(parseSearch(url(p)),null);});
+test('search fails closed, no fabricated trips',async()=>{const r=await worker.fetch(new Request(url()));assert.equal(r.status,503);assert.deepEqual(await r.json(),{error:'search_not_configured'});assert.equal(r.headers.get('cache-control'),'no-store');});
+test('invalid search and method',async()=>{assert.equal((await worker.fetch(new Request(url({quantity:'0'})))).status,400);assert.equal((await worker.fetch(new Request(url(),{method:'POST'}))).status,405);});
+test('health remains compatible',async()=>{const r=await worker.fetch(new Request('https://api.example/health'));assert.equal((await r.json()).database,'not_configured');});
