@@ -17,3 +17,5 @@ P3/P4: thêm kiểm tra health API HTTPS, timeout, xác minh service/database v�
 P3/P4: Worker GET /trips/search validation contract for three services; invalid input 400, valid input 503 until privacy-safe database query is connected. Added backend CI tests. Pending CI, database RPC, CORS and frontend integration; no real search yet.
 
 P3/P4: Worker CORS exact HTTPS origin allowlist for read-only health/search; tests for denied origins and preflight. Pending CI and deployment; search remains 503 until database integration.
+
+P4: frontend search transport sends passenger and one-way tourism queries to configured HTTPS Worker, with cancellation, loading and error states. Cargo and round-trip remain blocked until API supports volume/return constraints. Unknown success payloads rejected until result schema is agreed. No booking enabled. Tests added; CI and production verification pending.
