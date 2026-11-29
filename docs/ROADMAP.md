@@ -15,3 +15,5 @@ P4: Chặn tìm chuyến giả, đăng chuyến và đăng nhập khi API chưa 
 P3/P4: thêm kiểm tra health API HTTPS, timeout, xác minh service/database và trạng thái kết nối trên UI. Không mở giao dịch dựa vào health. Chờ CI; API nghiệp vụ và auth vẫn chưa triển khai.
 
 P3/P4: Worker GET /trips/search validation contract for three services; invalid input 400, valid input 503 until privacy-safe database query is connected. Added backend CI tests. Pending CI, database RPC, CORS and frontend integration; no real search yet.
+
+P3/P4: Worker CORS exact HTTPS origin allowlist for read-only health/search; tests for denied origins and preflight. Pending CI and deployment; search remains 503 until database integration.
