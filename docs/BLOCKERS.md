@@ -7,3 +7,5 @@
 Không chặn việc viết code/test độc lập; không kích hoạt billing.
 
 - Frontend: cấu hình NEXT_PUBLIC_API_URL là origin HTTPS của Worker (không chứa secrets); Worker cần CORS cho origin Cloudflare Pages và health database readiness thực tế. Health không thay thế xác thực hoặc nghiệm thu nghiệp vụ.
+
+- Worker: set ALLOWED_ORIGINS to comma-separated exact HTTPS origins (no trailing slash, wildcard or path). CORS is not authentication; authenticated write endpoints require separate authorization and preflight policy.
