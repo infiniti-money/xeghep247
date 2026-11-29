@@ -1,5 +1,6 @@
 "use client";
-import {useState,useEffect} from "react";
+import {useState,useEffect,useRef} from "react";
+import {searchTrips} from "./trip-search.mjs";
 import {checkApi} from "./api-health.mjs";
 type Mode="passenger"|"cargo"|"tourism";
 type View="home"|"activity"|"driver"|"account";
@@ -10,12 +11,19 @@ export default function Home(){
  const [mode,setMode]=useState<Mode>("passenger"),[view,setView]=useState<View>("home");
  const [origin,setOrigin]=useState(""),[destination,setDestination]=useState(""),[date,setDate]=useState(""),[quantity,setQuantity]=useState("1"),[volume,setVolume]=useState("0.1"),[round,setRound]=useState(false),[returnDate,setReturnDate]=useState("");
  const [message,setMessage]=useState("");
+ const [loading,setLoading]=useState(false);
+ const pending=useRef<AbortController|null>(null);
+ useEffect(()=>()=>pending.current?.abort(),[]);
  const [apiStatus,setApiStatus]=useState("checking");
  useEffect(()=>{let active=true;checkApi(process.env.NEXT_PUBLIC_API_URL).then(status=>{if(active)setApiStatus(status)});return()=>{active=false}},[]);
- function reset(){setMessage("");}
+ function reset(){pending.current?.abort();pending.current=null;setLoading(false);setMessage("");}
  function changeMode(m:Mode){setMode(m);setQuantity("1");setRound(false);reset();}
- function go(v:View){setView(v);setMessage("");}
- function search(e:React.FormEvent){e.preventDefault();setMessage("");if(!origin.trim()||!destination.trim()||normalize(origin)===normalize(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}setMessage("Dịch vụ tìm chuyến chưa kết nối. Vui lòng quay lại sau.");}
+ function go(v:View){setView(v);reset();}
+ async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalize(origin)===normalize(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
+ const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,returnDate:mode==="tourism"&&round?returnDate:undefined},{signal:controller.signal});
+ if(pending.current!==controller)return;
+ pending.current=null;setLoading(false);
+ const messages={unconfigured:"Chưa cấu hình API tìm chuyến.",unsupported:"Dịch vụ này chưa hỗ trợ đầy đủ điều kiện tìm kiếm.",cancelled:"",invalid:"Thông tin tìm chuyến không hợp lệ.",unavailable:"Dịch vụ tìm chuyến chưa sẵn sàng. Vui lòng quay lại sau.",error:"Không thể kết nối dịch vụ tìm chuyến.",unsupported_response:"Chưa thể xác minh dữ liệu chuyến từ máy chủ."};setMessage(messages[status]);}
  return <div className="app-shell"><header className="topbar"><a className="brand" href="#" onClick={e=>{e.preventDefault();go("home")}}><span className="brand-mark">X</span><span>XeGhép<span className="brand-accent">247</span><small>Đi cùng nhau, tiết kiệm hơn</small></span></a><span className="demo-tag">ĐANG PHÁT TRIỂN</span></header>
  <main className="content">
  <div className="notice" role="note"><strong>Dịch vụ chưa mở</strong> · {apiStatus==="checking"?"Đang kiểm tra kết nối.":apiStatus==="ready"?"API báo sẵn sàng; chức năng nghiệp vụ chưa được kết nối.":apiStatus==="database_unavailable"?"API chưa có cơ sở dữ liệu sẵn sàng.":apiStatus==="unconfigured"?"Chưa cấu hình API.":"Không thể kết nối API."} Chưa nhận đặt xe hoặc đăng chuyến.</div>
@@ -29,13 +37,13 @@ export default function Home(){
  {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
  {mode==="tourism"&&<label>Hành trình<select value={round?"round":"one"} onChange={e=>{setRound(e.target.value==="round");reset()}}><option value="one">Một chiều</option><option value="round">Khứ hồi</option></select></label>}
  {mode==="tourism"&&round&&<label>Ngày về<input type="date" required min={date} value={returnDate} onChange={e=>{setReturnDate(e.target.value);reset()}}/></label>}
- <button className="primary full" type="submit">⌕ Tìm chuyến</button></form>
+ <button className="primary full" type="submit" disabled={loading} aria-busy={loading}>{loading?"Đang tìm chuyến…":"⌕ Tìm chuyến"}</button></form>
  </section>
  <section className="panel"><h2>Khám phá dịch vụ</h2><div className="feature-grid">{["Xe tiện chuyến","Bao xe riêng","Gửi hàng liên tỉnh","Ghép đoàn du lịch","Xe chiều về","Đưa đón sân bay"].map(x=><span key={x}>{x}</span>)}</div></section></>}
  {view==="activity"&&<section className="panel"><h1>Chuyến của tôi</h1><p>Đăng nhập khi hệ thống xác thực sẵn sàng để xem lịch sử chuyến.</p></section>}
  {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><button className="primary" disabled>Đăng chuyến</button></section>}
  {view==="account"&&<section className="panel"><h1>Tài khoản</h1><p role="status">Hệ thống xác thực chưa sẵn sàng.</p><button className="primary" disabled>Đăng nhập</button></section>}
- {message&&<p role="status" className="notice">{message}</p>}
+ <div role="status" aria-live="polite">{message&&<p className="notice">{message}</p>}</div>
  <footer>XeGhép247 · Hệ thống đang phát triển · Chưa nhận giao dịch.</footer></main>
  <nav className="bottom-nav" aria-label="Điều hướng chính">{nav.map(n=><button key={n.id} aria-current={view===n.id?"page":undefined} className={view===n.id?"current":""} onClick={()=>go(n.id)}><span aria-hidden="true">{n.icon}</span><small>{n.label}</small></button>)}</nav></div>
 }
