@@ -1,23 +1,23 @@
-# XeGhép247 — Roadmap
-Free tier only. Cloudflare Pages là ứng dụng chính thức; GitHub Pages chỉ tài liệu kỹ thuật, ngừng triển khai /demo/ công khai. Ba mảng: ghép hàng, ghép người, ghép ghế du lịch.
-- [ ] P0: Scaffold Next.js + Tailwind, Worker, CI đã merge PR #1. Còn lockfile và hosting Cloudflare. Pages tài liệu-only: CI và deploy workflow 46142144924 đạt; HTTP chưa xác minh.
-- [ ] P1: SQL draft 13 bảng, PostGIS, GiST, RLS owner-only, exclusion constraint ghế theo chặng; CI database bổ sung. Cần nghiệm thu Supabase local/auth/storage/advisors và tạo migration chính thức.
-- [ ] P2: SQL cargo candidate lookup (10km, chiều tuyến, ETA tuyến tính sơ bộ, tải trọng/thể tích), PR #3 đã merge. PR #4 giữ/hủy ghế, PR #5 xác nhận hai bên, PR #6 concurrency, PR #7 giới hạn hành lý theo chặng đã merge. Còn kiểm thử tổng hành lý nhiều ghế, API xác thực và cargo atomic.
-- [ ] P3: Ưu tiên API thật và auth email/password, hồ sơ, xe, chuyến, hàng, đặt ghế, match APIs, VND pricing; OTP tùy chọn.
-- [ ] P4: UI tài xế/chủ hàng/hành khách/nhà xe/admin, Leaflet/routing cache, ghế du lịch một chiều/khứ hồi, lịch trình nhiều điểm. PR #8–#13 đã merge: mobile-first, cabin 9/16 ghế, giá khứ hồi mẫu, điều hướng vai trò, lịch trình và chọn chặng. CI main dcf2cb1 đạt. Giữ fixture/test nội bộ nhưng không tiếp tục phát hành bản demo công khai. Ưu tiên thay toàn bộ dữ liệu mẫu bằng API xác thực, dữ liệu thật và trạng thái lỗi/rỗng; khi thiếu cấu hình chặn gửi giao dịch. Còn tồn ghế chiều về, giá theo chặng, dashboard có phân quyền, E2E và HTTP smoke.
-- [ ] P5: kiểm thử RLS, concurrency, security, CI/CD, deployment; xác minh yêu cầu pháp lý/an toàn trước thương mại.
-- [ ] P6: release v0.1.0 sau khi nghiệm thu end-to-end.
+# XeGhép247 — Lộ trình phát triển
+Chỉ sử dụng gói miễn phí. Cloudflare Pages là ứng dụng chính thức; GitHub Pages chỉ tài liệu kỹ thuật, ngừng triển khai /demo/ công khai. Ba mảng: ghép hàng, ghép người, ghép ghế du lịch.
+- [ ] P0: Khởi tạo Next.js + Tailwind, Worker, CI đã hợp nhất PR #1. Còn lockfile và hosting Cloudflare. Pages chỉ xuất tài liệu: CI và deploy workflow 46142144924 đạt; HTTP chưa xác minh.
+- [ ] P1: Bản nháp SQL 13 bảng, PostGIS, GiST, RLS chỉ cho chủ sở hữu, ràng buộc loại trừ ghế theo chặng; CI database bổ sung. Cần nghiệm thu Supabase local/auth/storage/advisors và tạo migration chính thức.
+- [ ] P2: Truy vấn SQL tìm chuyến ghép hàng phù hợp (10km, chiều tuyến, ETA tuyến tính sơ bộ, tải trọng/thể tích), PR #3 đã hợp nhất. PR #4 giữ/hủy ghế, PR #5 xác nhận hai bên, PR #6 concurrency, PR #7 giới hạn hành lý theo chặng đã hợp nhất. Còn kiểm thử tổng hành lý nhiều ghế, API xác thực và giao dịch ghép hàng nguyên tử.
+- [ ] P3: Ưu tiên API thật và xác thực email/mật khẩu, hồ sơ, xe, chuyến, hàng, đặt ghế, API ghép chuyến, giá bằng VND; OTP tùy chọn.
+- [ ] P4: Giao diện tài xế/chủ hàng/hành khách/nhà xe/admin, Leaflet và bộ nhớ đệm định tuyến, ghế du lịch một chiều/khứ hồi, lịch trình nhiều điểm. PR #8–#13 đã hợp nhất: ưu tiên thiết bị di động, khoang xe 9/16 ghế, giá khứ hồi mẫu, điều hướng vai trò, lịch trình và chọn chặng. CI main dcf2cb1 đạt. Giữ dữ liệu và bộ kiểm thử nội bộ nhưng không tiếp tục phát hành bản demo công khai. Ưu tiên thay toàn bộ dữ liệu mẫu bằng API xác thực, dữ liệu thật và trạng thái lỗi/rỗng; khi thiếu cấu hình chặn gửi giao dịch. Còn tồn ghế chiều về, giá theo chặng, bảng điều khiển có phân quyền, kiểm thử đầu cuối và kiểm tra HTTP cơ bản.
+- [ ] P5: kiểm thử RLS, đồng thời, bảo mật, CI/CD, triển khai; xác minh yêu cầu pháp lý/an toàn trước thương mại.
+- [ ] P6: phát hành v0.1.0 sau khi nghiệm thu đầu cuối.
 - [ ] P7: hoàn thiện từ phản hồi.
-Mỗi lượt kiểm tra main/PR/CI trước, thực hiện mã nguồn thực tế, cập nhật roadmap, chỉ merge khi CI đạt. Không lộ secrets, không kích hoạt dịch vụ trả phí, không tuyên bố deployment chưa xác minh.
+Mỗi lượt kiểm tra main/PR/CI trước, thực hiện mã nguồn thực tế, cập nhật lộ trình, chỉ hợp nhất khi CI đạt. Không để lộ thông tin bí mật, không kích hoạt dịch vụ trả phí, không tuyên bố triển khai chưa xác minh.
 
-P4: Chặn tìm chuyến giả, đăng chuyến và đăng nhập khi API chưa sẵn sàng; fixture chuyến chỉ trong tests. Giao diện chi tiết/ghế sẽ nối lại với dữ liệu API thật. Chờ CI và kiểm thử trình duyệt.
+P4: Chặn tìm chuyến giả, đăng chuyến và đăng nhập khi API chưa sẵn sàng; dữ liệu chuyến mẫu chỉ dùng trong kiểm thử. Giao diện chi tiết/ghế sẽ nối lại với dữ liệu API thật. Chờ CI và kiểm thử trình duyệt.
 
-P3/P4: thêm kiểm tra health API HTTPS, timeout, xác minh service/database và trạng thái kết nối trên UI. Không mở giao dịch dựa vào health. Chờ CI; API nghiệp vụ và auth vẫn chưa triển khai.
+P3/P4: thêm kiểm tra health API HTTPS, giới hạn thời gian chờ, xác minh dịch vụ/cơ sở dữ liệu và trạng thái kết nối trên giao diện. Không mở giao dịch dựa vào health. Chờ CI; API nghiệp vụ và xác thực vẫn chưa triển khai.
 
-P3/P4: Worker GET /trips/search validation contract for three services; invalid input 400, valid input 503 until privacy-safe database query is connected. Added backend CI tests. Pending CI, database RPC, CORS and frontend integration; no real search yet.
+P3/P4: Worker GET /trips/search xác thực tham số cho ba dịch vụ; dữ liệu không hợp lệ trả HTTP 400, dữ liệu hợp lệ trả HTTP 503 cho đến khi kết nối truy vấn cơ sở dữ liệu bảo vệ quyền riêng tư. Đã bổ sung kiểm thử CI máy chủ. Tại thời điểm ghi nhận còn chờ CI, RPC cơ sở dữ liệu, CORS và tích hợp giao diện; chưa tìm chuyến thật.
 
-P3/P4: Worker CORS exact HTTPS origin allowlist for read-only health/search; tests for denied origins and preflight. Pending CI and deployment; search remains 503 until database integration.
+P3/P4: Worker giới hạn CORS theo danh sách nguồn HTTPS chính xác cho các API kiểm tra trạng thái và tìm kiếm chỉ đọc; kiểm thử nguồn bị từ chối và yêu cầu preflight. Tại thời điểm ghi nhận còn chờ CI và triển khai; tìm kiếm vẫn trả HTTP 503 cho đến khi tích hợp cơ sở dữ liệu.
 
-P4: frontend search transport sends passenger and one-way tourism queries to configured HTTPS Worker, with cancellation, loading and error states. Cargo and round-trip remain blocked until API supports volume/return constraints. Unknown success payloads rejected until result schema is agreed. No booking enabled. Tests added; CI and production verification pending.
+P4: Giao diện gửi truy vấn ghép khách và du lịch một chiều đến Worker HTTPS đã cấu hình, hỗ trợ hủy yêu cầu, trạng thái đang tải và lỗi. Tại thời điểm ghi nhận, ghép hàng và khứ hồi còn chờ API hỗ trợ thể tích/ngày về. Từ chối phản hồi thành công có cấu trúc chưa thống nhất. Chưa mở đặt chỗ. Đã bổ sung kiểm thử; còn chờ CI và xác minh môi trường chính thức.
 
-P3/P4 (2026-11-30): frontend and Worker now forward/validate cargo volume and tourism return date. Regression tests cover valid and invalid constraints and HTTP 400/503 fail-closed behavior. Acceptance: backend/frontend/database CI green, then real privacy-safe database search and typed results, browser E2E and Cloudflare HTTP verification. No booking or real inventory enabled yet.
+P3/P4 (2026-11-30): Giao diện và Worker đã truyền và xác thực thể tích hàng hóa, ngày về du lịch. Kiểm thử hồi quy bao gồm ràng buộc hợp lệ, không hợp lệ và hành vi từ chối an toàn HTTP 400/503. Tiêu chí nghiệm thu: CI máy chủ/giao diện/cơ sở dữ liệu đạt, tiếp theo là tìm kiếm dữ liệu thật bảo vệ quyền riêng tư, kết quả có kiểu dữ liệu xác định, kiểm thử đầu cuối trình duyệt và xác minh HTTP trên Cloudflare. Chưa mở đặt chỗ hoặc tồn ghế thật.
