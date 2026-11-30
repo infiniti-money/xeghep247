@@ -9,11 +9,11 @@ test("encodes query and handles unavailable database",async()=>{
   return new Response(null,{status:503});
  }}),"unavailable");
 });
-test("rejects insecure configuration and unsupported constraints without network",async()=>{
+test("rejects insecure configuration and invalid constraints without network",async()=>{
  const fetcher=()=>{assert.fail("unexpected network")};
  assert.equal(await searchTrips("http://api.example",query,{fetcher}),"unconfigured");
  assert.equal(await searchTrips("https://api.example",{...query,service:"cargo"},{fetcher}),"invalid");
- assert.equal(await searchTrips("https://api.example",{...query,service:"tourism",returnDate:"2027-01-02"},{fetcher}),"unsupported");
+ assert.equal(await searchTrips("https://api.example",{...query,service:"passenger",returnDate:"2027-01-02"},{fetcher}),"invalid");
 });
 test("does not interpret unknown successful payload as inventory",async()=>{
  assert.equal(await searchTrips("https://api.example",query,{fetcher:async()=>Response.json([])}),"unsupported_response");
