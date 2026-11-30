@@ -20,7 +20,7 @@ export default function Home(){
  function changeMode(m:Mode){setMode(m);setQuantity("1");setRound(false);reset();}
  function go(v:View){setView(v);reset();}
  async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalize(origin)===normalize(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
- const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,returnDate:mode==="tourism"&&round?returnDate:undefined},{signal:controller.signal});
+ const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,volume:mode==="cargo"?volume:undefined,returnDate:mode==="tourism"&&round?returnDate:undefined},{signal:controller.signal});
  if(pending.current!==controller)return;
  pending.current=null;setLoading(false);
  const messages={unconfigured:"Chưa cấu hình API tìm chuyến.",unsupported:"Dịch vụ này chưa hỗ trợ đầy đủ điều kiện tìm kiếm.",cancelled:"",invalid:"Thông tin tìm chuyến không hợp lệ.",unavailable:"Dịch vụ tìm chuyến chưa sẵn sàng. Vui lòng quay lại sau.",error:"Không thể kết nối dịch vụ tìm chuyến.",unsupported_response:"Chưa thể xác minh dữ liệu chuyến từ máy chủ."};setMessage(messages[status]);}
@@ -34,7 +34,7 @@ export default function Home(){
  <label>Điểm đến / trả hàng<input required value={destination} onChange={e=>{setDestination(e.target.value);reset()}} placeholder="Ví dụ: Hưng Yên"/></label>
  <label>Ngày đi<input required type="date" value={date} onChange={e=>{setDate(e.target.value);reset()}}/></label>
  <label>{mode==="cargo"?"Khối lượng (kg)":"Số hành khách"}<input required type="number" min={mode==="cargo"?0.1:1} max={mode==="cargo"?10000:16} step={mode==="cargo"?0.1:1} value={quantity} onChange={e=>{setQuantity(e.target.value);reset()}}/></label>
- {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
+ {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" max="100000" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
  {mode==="tourism"&&<label>Hành trình<select value={round?"round":"one"} onChange={e=>{setRound(e.target.value==="round");reset()}}><option value="one">Một chiều</option><option value="round">Khứ hồi</option></select></label>}
  {mode==="tourism"&&round&&<label>Ngày về<input type="date" required min={date} value={returnDate} onChange={e=>{setReturnDate(e.target.value);reset()}}/></label>}
  <button className="primary full" type="submit" disabled={loading} aria-busy={loading}>{loading?"Đang tìm chuyến…":"⌕ Tìm chuyến"}</button></form>

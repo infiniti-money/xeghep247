@@ -1,4 +1,4 @@
-export type Search = { service: 'cargo'|'passenger'|'tourism'; origin: string; destination: string; date: string; quantity: number };
+export type Search = { service: 'cargo'|'passenger'|'tourism'; origin: string; destination: string; date: string; quantity: number; volume?: number; returnDate?: string };
 export function parseSearch(url: URL): Search | null {
  const p=url.searchParams;
  const service=p.get('service');
@@ -12,5 +12,17 @@ export function parseSearch(url: URL): Search | null {
  if(!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
  const quantity=Number(raw);
  if(quantity<=0||quantity>(service==='cargo'?100000:100)||(service!=='cargo'&&!Number.isInteger(quantity))) return null;
+ const volumeRaw=p.get('volume'), returnDate=p.get('returnDate');
+ if(service==='cargo'){
+  if(volumeRaw===null||!/^\d+(\.\d{1,2})?$/.test(volumeRaw)||Number(volumeRaw)<=0||Number(volumeRaw)>100000||returnDate!==null) return null;
+  return {service,origin,destination,date,quantity,volume:Number(volumeRaw)};
+ }
+ if(volumeRaw!==null) return null;
+ if(returnDate!==null){
+  if(service!=='tourism'||!/^\d{4}-\d{2}-\d{2}$/.test(returnDate)||returnDate<date) return null;
+  const back=new Date(returnDate+'T00:00:00Z');
+  if(!Number.isFinite(back.getTime())||back.toISOString().slice(0,10)!==returnDate) return null;
+  return {service,origin,destination,date,quantity,returnDate};
+ }
  return {service,origin,destination,date,quantity};
 }

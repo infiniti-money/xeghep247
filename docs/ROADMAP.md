@@ -19,3 +19,5 @@ P3/P4: Worker GET /trips/search validation contract for three services; invalid 
 P3/P4: Worker CORS exact HTTPS origin allowlist for read-only health/search; tests for denied origins and preflight. Pending CI and deployment; search remains 503 until database integration.
 
 P4: frontend search transport sends passenger and one-way tourism queries to configured HTTPS Worker, with cancellation, loading and error states. Cargo and round-trip remain blocked until API supports volume/return constraints. Unknown success payloads rejected until result schema is agreed. No booking enabled. Tests added; CI and production verification pending.
+
+P3/P4 (2026-11-30): frontend and Worker now forward/validate cargo volume and tourism return date. Regression tests cover valid and invalid constraints and HTTP 400/503 fail-closed behavior. Acceptance: backend/frontend/database CI green, then real privacy-safe database search and typed results, browser E2E and Cloudflare HTTP verification. No booking or real inventory enabled yet.

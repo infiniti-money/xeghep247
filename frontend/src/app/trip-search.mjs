@@ -5,9 +5,12 @@ export async function searchTrips(base, query, {fetcher=fetch, timeoutMs=5000, s
     if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash||url.pathname!=="/") return "unconfigured";
   } catch {return "unconfigured";}
   // Do not silently discard constraints the current server contract cannot enforce.
-  if(query.service==="cargo"||query.returnDate) return "unsupported";
+  if(query.service==="cargo" && (query.volume==null || query.volume==="")) return "invalid";
+  if(query.service!=="cargo" && query.volume!=null) return "invalid";
+  if(query.returnDate!=null && (query.service!=="tourism" || !query.returnDate)) return "invalid";
   const target=new URL("/trips/search",url);
   for(const key of ["service","origin","destination","date","quantity"]) target.searchParams.set(key,String(query[key]));
+  for(const key of ["volume","returnDate"]) if(query[key]!=null) target.searchParams.set(key,String(query[key]));
   const controller=new AbortController();
   const abort=()=>controller.abort();
   if(signal?.aborted) return "cancelled";
