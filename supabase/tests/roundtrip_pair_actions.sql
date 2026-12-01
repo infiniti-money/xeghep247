@@ -23,14 +23,27 @@ begin
  begin perform hold_roundtrip_seats(p,x,z,array['A1'],array['A1'],false);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'invalid_pair' then raise;end if;end;
  begin perform cancel_roundtrip_seats(p,x,z);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'invalid_pair' then raise;end if;end;
  begin perform hold_roundtrip_pair(driver,pair,array['A1'],array['A1'],false);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'booking_not_found' then raise;end if;end;
+ begin
+ perform hold_booking_seats(p,x,array['A1']);
+ set constraints roundtrip_booking_state,roundtrip_seat_state,roundtrip_member_state immediate;
+ raise exception 'unexpected';
+ exception when raise_exception then if sqlerrm<>'paired_booking_requires_roundtrip' then raise;end if;
+ end;
  if hold_roundtrip_pair(p,pair,array['A1'],array['A1'],false)<=now() then raise exception 'Giữ cặp lỗi';end if;
  if confirm_roundtrip_pair(p,pair)<>'held' or (select count(*) from passenger_bookings where id in(x,y) and status='confirmed')<>0 then raise exception 'Xác nhận một chiều';end if;
  begin perform execute_existing_command_v1(p,'pair-test-key-0002',jsonb_build_object('kind','seat:cancel','bookingId',y));raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'paired_booking_requires_roundtrip' then raise;end if;end;
  if confirm_roundtrip_pair(driver,pair)<>'confirmed' or confirm_roundtrip_pair(p,pair)<>'confirmed' then raise exception 'Xác nhận cặp lỗi';end if;
  if (select count(*) from seat_reservations where booking_id in(x,y) and status='confirmed')<>2 then raise exception 'Thiếu ghế xác nhận';end if;
+ begin
+ perform cancel_booking_seats(p,x);
+ set constraints roundtrip_booking_state,roundtrip_seat_state,roundtrip_member_state immediate;
+ raise exception 'unexpected';
+ exception when raise_exception then if sqlerrm<>'paired_booking_requires_roundtrip' then raise;end if;
+ end;
  if not cancel_roundtrip_pair(p,pair) or not cancel_roundtrip_pair(p,pair) then raise exception 'Hủy cặp lỗi';end if;
  if exists(select 1 from seat_reservations where booking_id in(x,y) and status in ('held','confirmed')) then raise exception 'Còn ghế sau hủy';end if;
 end $$;
+set constraints all immediate;
 set local role authenticated;
 do $$begin if has_function_privilege(current_user,'public.register_roundtrip_pair(uuid,uuid,uuid)','EXECUTE') or has_function_privilege(current_user,'public.confirm_roundtrip_pair(uuid,uuid)','EXECUTE') or has_function_privilege(current_user,'public.hold_roundtrip_pair(uuid,uuid,text[],text[],boolean)','EXECUTE') or has_function_privilege(current_user,'public.cancel_roundtrip_pair(uuid,uuid)','EXECUTE') or has_table_privilege(current_user,'public.roundtrip_pair_members','SELECT') then raise exception 'Lộ cặp đơn';end if;end$$;
 reset role;
