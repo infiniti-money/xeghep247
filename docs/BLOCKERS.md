@@ -15,3 +15,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - Kết nối sau: chỉ bật SEARCH_ENABLED=true sau khi nghiệm thu RPC, dữ liệu địa danh công khai và quyền, dùng SUPABASE_URL và SUPABASE_SECRET_KEY trong kho bí mật Worker; không đặt secret vào NEXT_PUBLIC_*. Bản nháp SQL chạy CI nội bộ, chưa migration production. Cần xác thực, kiểm thử hành khách/du lịch theo đoạn và khứ hồi, xác minh tài xế/giấy tờ và điều kiện công khai trước khi mở tìm kiếm thực tế. Không bật billing.
 
 - Ghép hàng: đã xây dựng bản nháp RPC hai bên; cần API xác thực lấy actor từ phiên xác minh, kiểm thử cạnh tranh nhiều đơn/chuyến và xác minh quy trình hủy/hoàn phí trước khi bật giao dịch. Không nhận actor do trình duyệt tự khai báo.
+
+- GitHub Pages: lượt 46733036259 chạy lại thành công, lượt 46734308137 tải artifact 15535745543 thành công nhưng deploy báo chưa thấy metadata. Đã xác minh artifact tồn tại qua REST API. Bổ sung kiểm tra đúng ID/run, tối đa 8 lượt, quyền actions:read, kiểm thử bằng gh giả lập; chỉ deploy nếu metadata xuất hiện. Chờ CI và triển khai main thực tế; không khôi phục demo.

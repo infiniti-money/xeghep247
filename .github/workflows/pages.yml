@@ -6,6 +6,7 @@ on:
     paths: ['docs/**', '.github/workflows/pages.yml']
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -29,7 +30,13 @@ jobs:
           test ! -e _site/demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
+        id: upload
         with:
           path: _site
+      - name: Xác minh metadata gói tài liệu trước triển khai
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: bash scripts/wait-pages-artifact.sh
       - uses: actions/deploy-pages@v4
         id: deployment
