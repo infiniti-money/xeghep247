@@ -5,8 +5,10 @@ import {authenticate} from './auth.ts';
 import type {IdentityProvider} from './auth.ts';
 import {decodeDetail,decodeSeats} from './trip-detail.mjs';
 type DetailProvider={detail(id:string):Promise<unknown>;seats(id:string,from:number,to:number):Promise<unknown>};
+import {handleCommand} from './command-handler.ts';
+import type {CommandProvider} from './command-handler.ts';
 type Env = SearchEnv & { ALLOWED_ORIGINS?: string };
-export function createWorker(provider?:IdentityProvider,details?:DetailProvider){return {async fetch(request:Request, env:Env={}):Promise<Response>{
+export function createWorker(provider?:IdentityProvider,details?:DetailProvider,commands?:CommandProvider){return {async fetch(request:Request, env:Env={}):Promise<Response>{
  const url=new URL(request.url);
  const origin=request.headers.get("Origin");
  const allowed=(env.ALLOWED_ORIGINS??"").split(",").map(x=>x.trim()).filter(x=>{
@@ -16,6 +18,11 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider)
  if(origin&&allowed.includes(origin)) headers.set("Access-Control-Allow-Origin",origin);
  const json=(body:unknown,status=200)=>Response.json(body,{status,headers});
  if(origin&&!allowed.includes(origin)) return json({error:"origin_not_allowed"},403);
+ if(request.method==="OPTIONS"&&url.pathname==="/commands"){
+  const requested=(request.headers.get("Access-Control-Request-Headers")??"").toLowerCase().split(",").map(x=>x.trim());
+  if(!origin||request.headers.get("Access-Control-Request-Method")!=="POST"||requested.length!==3||new Set(requested).size!==3||!requested.every(x=>["authorization","content-type","idempotency-key"].includes(x)))return json({error:"invalid_preflight"},400);
+  headers.set("Access-Control-Allow-Methods","POST");headers.set("Access-Control-Allow-Headers","Authorization, Content-Type, Idempotency-Key");headers.set("Vary","Origin, Access-Control-Request-Method, Access-Control-Request-Headers");return new Response(null,{status:204,headers});
+ }
  if(request.method==="OPTIONS"){
   const requested=request.headers.get("Access-Control-Request-Headers")?.trim().toLowerCase();
   if(!origin||!["/health","/trips/search","/profile","/trips/detail","/trips/seats"].includes(url.pathname)||request.headers.get("Access-Control-Request-Method")!=="GET"||(requested&&(url.pathname!=="/profile"||requested!=="authorization"))) return json({error:"invalid_preflight"},400);
@@ -25,6 +32,10 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider)
   return new Response(null,{status:204,headers});
  }
  if(request.method==="GET"&&url.pathname==="/health")return json({service:"xeghep247-api",status:"ok",database:"not_configured"});
+ if(url.pathname==="/commands"){
+  if(request.method!=="POST"){headers.set("Allow","POST");return new Response(null,{status:405,headers});}
+  const result=await handleCommand(request,provider,commands);return json(result.body,result.status);
+ }
  if(url.pathname==="/profile"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
   const result=await authenticate(request,provider);
