@@ -11,3 +11,6 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 - [ ] Chi tiết chuyến và sơ đồ ghế theo đoạn: hợp đồng đọc DTO tối thiểu, provider độc lập mặc định tắt, chỉ chọn ghế từ kết quả hợp lệ, không giữ chỗ. Cần adapter database kiểm tra công bố chuyến/ghế và kiểm thử browser; không coi dữ liệu nội bộ là production.
 
 - [ ] Kiểm thử Playwright Chromium trên static export nội bộ, desktop 1280px và mobile Pixel 7: chuyển dịch vụ, lỗi thiếu API, bản nháp khứ hồi, khóa đăng nhập/giao dịch, điều hướng bàn phím và tràn ngang. Chờ workflow browser; không cần Supabase/Cloudflare. Chưa bao phủ giao dịch thật, Safari và đầy đủ WCAG.
+
+- [x] PR #34: E2E Chromium 8/8 trên desktop và mobile, đã hợp nhất. Chưa nghiệm thu giao dịch thật.
+- [ ] Bản nháp đăng hàng riêng, khung giờ lấy hàng, kg/m³, loại hàng, kiểm tra tại chỗ và E2E. Không lưu/gửi hoặc tự định giá; chờ CI mới.
