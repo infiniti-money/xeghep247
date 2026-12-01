@@ -31,8 +31,8 @@ begin
  end;
  if hold_roundtrip_pair(p,pair,array['A1'],array['A1'],false)<=now() then raise exception 'Giữ cặp lỗi';end if;
  update seat_reservations set expires_at=clock_timestamp()-interval '1 second' where booking_id in(x,y) and status='held';
- if expire_roundtrip_pair(pair)<>2 then raise exception 'Dọn cặp thiếu ghế';end if;
- if expire_roundtrip_pair(pair)<>0 then raise exception 'Dọn lặp không idempotent';end if;
+ if expire_next_roundtrip_pair()<>2 then raise exception 'Dọn cặp thiếu ghế';end if;
+ if expire_next_roundtrip_pair()<>0 or expire_roundtrip_pair(pair)<>0 then raise exception 'Dọn lặp không idempotent';end if;
  if exists(select 1 from seat_reservations where booking_id in(x,y) and status in ('held','confirmed')) then raise exception 'Còn ghế sau hết hạn';end if;
  if (select count(*) from passenger_bookings where id in(x,y) and status='requested')<>2 then raise exception 'Không đồng bộ hết hạn';end if;
  if hold_roundtrip_pair(p,pair,array['A1'],array['A1'],false)<=now() then raise exception 'Không tái sử dụng được ghế';end if;
@@ -50,6 +50,12 @@ begin
  if exists(select 1 from seat_reservations where booking_id in(x,y) and status in ('held','confirmed')) then raise exception 'Còn ghế sau hủy';end if;
 end $$;
 set constraints all immediate;
+do $declare role_name text;begin
+ foreach role_name in array array['anon','authenticated'] loop
+ if has_function_privilege(role_name,'public.expire_roundtrip_pair(uuid)','EXECUTE') or has_function_privilege(role_name,'public.expire_next_roundtrip_pair()','EXECUTE') then raise exception 'Lộ RPC dọn ghế';end if;
+ end loop;
+ if not has_function_privilege('service_role','public.expire_next_roundtrip_pair()','EXECUTE') then raise exception 'Thiếu quyền máy chủ';end if;
+end $;
 set local role authenticated;
 do $$begin if has_function_privilege(current_user,'public.register_roundtrip_pair(uuid,uuid,uuid)','EXECUTE') or has_function_privilege(current_user,'public.confirm_roundtrip_pair(uuid,uuid)','EXECUTE') or has_function_privilege(current_user,'public.hold_roundtrip_pair(uuid,uuid,text[],text[],boolean)','EXECUTE') or has_function_privilege(current_user,'public.cancel_roundtrip_pair(uuid,uuid)','EXECUTE') or has_table_privilege(current_user,'public.roundtrip_pair_members','SELECT') then raise exception 'Lộ cặp đơn';end if;end$$;
 reset role;
