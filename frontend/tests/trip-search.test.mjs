@@ -32,3 +32,21 @@ test("forwards cargo volume and tourism return date",async()=>{
   assert.equal(await searchTrips("https://api.example",{...query,...extra},{fetcher:async url=>{assert.equal(url.searchParams.get(key),value);return new Response(null,{status:503});}}),"unavailable");
  }
 });
+
+const validTrip={id:"12345678-1234-1234-1234-123456789abc",service:"passenger",departureTime:"2027-01-01T01:00:00Z",arrivalTime:"2027-01-01T04:00:00Z"};
+test("chấp nhận kết quả phiên bản 1 và không chuyển tiếp dữ liệu riêng tư",async()=>{
+ const response=await searchTrips("https://api.example",query,{fetcher:async()=>Response.json({version:1,trips:[{...validTrip,phone:"private",origin_address:"private",latitude:21}]})});
+ assert.deepEqual(response,{status:"success",trips:[validTrip]});
+});
+test("phân biệt danh sách rỗng với lỗi dữ liệu",async()=>{
+ assert.deepEqual(await searchTrips("https://api.example",query,{fetcher:async()=>Response.json({version:1,trips:[]})}),{status:"success",trips:[]});
+ for(const trips of [[{...validTrip,service:"cargo"}],[{...validTrip,arrivalTime:"2026-01-01T00:00:00Z"}],[{...validTrip,departureTime:"2027-02-30T01:00:00Z"}],[validTrip,validTrip],Array(101).fill(validTrip)]){
+  assert.equal(await searchTrips("https://api.example",query,{fetcher:async()=>Response.json({version:1,trips})}),"unsupported_response");
+ }
+ assert.equal(await searchTrips("https://api.example",query,{fetcher:async()=>Response.json({version:2,trips:[]})}),"unsupported_response");
+});
+test("không hiển thị kết quả sau khi hủy trong lúc đọc JSON",async()=>{
+ const c=new AbortController();
+ const result=await searchTrips("https://api.example",query,{signal:c.signal,fetcher:async()=>({status:200,ok:true,headers:new Headers({"content-type":"application/json"}),json:async()=>{c.abort();return {version:1,trips:[validTrip]}}})});
+ assert.equal(result,"cancelled");
+});
