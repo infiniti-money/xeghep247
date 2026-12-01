@@ -1,0 +1,7 @@
+import test from "node:test";import assert from "node:assert/strict";import {decodeDetail,decodeSeats,toggleSeat,loadTripData} from "../src/app/trip-detail.mjs";
+const id="10000000-0000-0000-0000-000000000001",seat={code:"A1",row:1,column:1,available:true};
+const inv={version:1,id,from:0,to:2,seats:[seat]};
+test("không chấp nhận ghế trùng, sai chặng, dữ liệu sai kiểu",()=>{assert.deepEqual(decodeSeats({...inv,phone:"private"},id,0,2),inv);for(const i of [{...inv,to:1},{...inv,seats:[seat,seat]},{...inv,seats:[{...seat,available:"true"}]}])assert.equal(decodeSeats(i,id,0,2),null);});
+test("chọn ghế trong giới hạn và bỏ chọn",()=>{assert.deepEqual(toggleSeat([],seat,1),["A1"]);assert.deepEqual(toggleSeat(["A1"],{...seat,code:"B1"},1),["A1"]);assert.deepEqual(toggleSeat(["A1"],seat,1),[]);assert.deepEqual(toggleSeat([],{...seat,available:false},1),[]);});
+test("không cấu hình hoặc lỗi không tạo tồn ghế giả",async()=>{assert.equal(await loadTripData(undefined,"/trips/seats",{id},v=>decodeSeats(v,id,0,2),{fetcher:()=>assert.fail("network")}),null);assert.equal(await loadTripData("https://api.example","/trips/seats",{id},v=>decodeSeats(v,id,0,2),{fetcher:async()=>new Response(null,{status:503})}),null);});
+test("lịch trình phải có thứ tự và thời gian hợp lệ",()=>{const d={version:1,id,service:"tourism",stops:[{index:0,place:"A",eta:"2027-01-01T01:00:00Z"},{index:2,place:"B",eta:"2027-01-01T02:00:00Z"}]};assert.deepEqual(decodeDetail(d,id),d);assert.equal(decodeDetail({...d,stops:[...d.stops].reverse()},id),null);});
