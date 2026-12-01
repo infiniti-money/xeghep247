@@ -9,3 +9,5 @@
 Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như thật; không nhập địa chỉ cá nhân vào bản nháp. Giao diện hợp lệ không thay thế nghiệm thu nghiệp vụ, tài xế, xe, tồn ghế và quyền ở máy chủ.
 
 - [ ] Chi tiết chuyến và sơ đồ ghế theo đoạn: hợp đồng đọc DTO tối thiểu, provider độc lập mặc định tắt, chỉ chọn ghế từ kết quả hợp lệ, không giữ chỗ. Cần adapter database kiểm tra công bố chuyến/ghế và kiểm thử browser; không coi dữ liệu nội bộ là production.
+
+- [ ] Kiểm thử Playwright Chromium trên static export nội bộ, desktop 1280px và mobile Pixel 7: chuyển dịch vụ, lỗi thiếu API, bản nháp khứ hồi, khóa đăng nhập/giao dịch, điều hướng bàn phím và tràn ngang. Chờ workflow browser; không cần Supabase/Cloudflare. Chưa bao phủ giao dịch thật, Safari và đầy đủ WCAG.
