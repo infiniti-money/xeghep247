@@ -35,3 +35,5 @@ P2: RPC giữ/hủy hai đơn du lịch đã tạo sẵn trong một giao dịch
 P4: RPC dashboard_summary_v1 trả số liệu theo vai trò đã xác minh trong database, giới hạn đơn/chuyến/giấy tờ theo chủ sở hữu; admin chỉ nhận tổng số. Thêm kiểm thử chặn giả vai trò, hồ sơ chưa xác minh và quyền client. Chưa gắn provider production, chưa có vai trò nhà xe riêng.
 
 P2: Bản nháp cặp đơn khứ hồi có mã cặp và thành viên duy nhất, đăng ký có khóa chuyến/đơn, từ chối API đơn lẻ trên cặp, xác nhận cả hai chiều sau đồng ý của khách và tài xế tương ứng; kiểm thử hồi quy SQL. Chưa gắn route HTTP khứ hồi; RPC cấp thấp vẫn chỉ dành cho máy chủ tin cậy, còn cần kiểm thử đa phiên/khác tài xế/hết hạn và khóa quy trình gọi trực tiếp trước vận hành.
+
+P2: Bổ sung RPC giữ/hủy bằng ID cặp, kiểm tra khách sở hữu cả hai đơn; RPC khứ hồi cấp thấp từ chối ghép hai đơn không thuộc cùng cặp đã đăng ký. Kiểm thử giữ, xác nhận, hủy lặp, cặp sai và quyền. Chưa gắn route HTTP hoặc adapter, chưa nghiệm thu đa phiên và vẫn cần ngăn mọi đường gọi trực tiếp RPC một chiều trước production.
