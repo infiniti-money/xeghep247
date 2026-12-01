@@ -87,4 +87,32 @@ begin
 end $$;
 revoke all on function public.hold_roundtrip_pair(uuid,uuid,text[],text[],boolean),public.cancel_roundtrip_pair(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.hold_roundtrip_pair(uuid,uuid,text[],text[],boolean),public.cancel_roundtrip_pair(uuid,uuid) to service_role;
+
+-- Ràng buộc cuối giao dịch: không cho một chiều đổi trạng thái độc lập.
+create function public.check_roundtrip_state() returns trigger
+language plpgsql security invoker set search_path=pg_catalog,public as $
+declare bid uuid; pid uuid; n integer; states integer;
+begin
+ if TG_TABLE_NAME='roundtrip_pair_members' then bid:=new.booking_id;
+ elsif TG_TABLE_NAME='passenger_bookings' then bid:=new.id;
+ else bid:=case when TG_OP='DELETE' then old.booking_id else new.booking_id end;
+ end if;
+ select pair_id into pid from public.roundtrip_pair_members where booking_id=bid;
+ if not found then return null; end if;
+ select count(*),count(distinct q.status) into n,states
+ from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id where m.pair_id=pid;
+ if n<>2 or states<>1 then raise exception 'paired_booking_requires_roundtrip'; end if;
+ if exists(select 1 from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id
+ where m.pair_id=pid and (
+ (q.status='held' and (select count(*) from public.seat_reservations s where s.booking_id=q.id and s.status='held')<>q.seats)
+ or (q.status='confirmed' and (select count(*) from public.seat_reservations s where s.booking_id=q.id and s.status='confirmed')<>q.seats)
+ or (q.status in ('requested','cancelled') and exists(select 1 from public.seat_reservations s where s.booking_id=q.id and s.status in ('held','confirmed')))
+ )) then raise exception 'paired_booking_requires_roundtrip'; end if;
+ return null;
+end $;
+create constraint trigger roundtrip_booking_state after update on public.passenger_bookings deferrable initially deferred for each row execute function public.check_roundtrip_state();
+create constraint trigger roundtrip_seat_state after insert or update or delete on public.seat_reservations deferrable initially deferred for each row execute function public.check_roundtrip_state();
+create constraint trigger roundtrip_member_state after insert on public.roundtrip_pair_members deferrable initially deferred for each row execute function public.check_roundtrip_state();
+revoke all on function public.check_roundtrip_state() from public,anon,authenticated;
+
 commit;
