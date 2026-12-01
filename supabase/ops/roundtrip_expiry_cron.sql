@@ -1,7 +1,8 @@
--- Chỉ chạy sau nghiệm thu staging, bằng tài khoản quản trị DB.
--- Yêu cầu pg_cron đã được bật; không tự bật extension hoặc triển khai production.
+-- Chạy sau nghiệm thu staging; yêu cầu pg_cron đã bật.
+-- Mỗi lệnh là một giao dịch riêng; tối đa 60 cặp/phút, không gom khóa nhiều cặp.
 begin;
-select cron.schedule('xeghep-roundtrip-expiry','* * * * *',
+select cron.schedule('xeghep-roundtrip-expiry','1 second',
   $job$select public.expire_next_roundtrip_pair();$job$);
 commit;
--- Rollback: select cron.unschedule('xeghep-roundtrip-expiry');
+-- Yêu cầu pg_cron hỗ trợ lịch theo giây. Rollback:
+-- select cron.unschedule('xeghep-roundtrip-expiry');
