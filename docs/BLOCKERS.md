@@ -21,3 +21,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - Du lịch: còn triển khai giữ/hủy cả hai chiều trong cùng giao dịch và khóa bao xe toàn chuyến; truy vấn tồn ghế chỉ là ảnh chụp thời điểm đọc. Cần dữ liệu lịch trình, địa danh và chính sách giá đã phê duyệt. Không bật production.
 
 - RPC giữ/hủy khứ hồi đã viết mã, cần bảng cặp đơn bất biến, ràng buộc không cho thao tác đơn lẻ phá cặp, xác nhận hai chiều và kiểm thử đa phiên. Không bật API khứ hồi trước khi đủ các điều kiện này.
+
+- Dashboard: RPC thống kê theo vai trò đã viết mã; cần adapter máy chủ và kiểm thử staging với tài khoản khác chủ, dữ liệu thực, nhà xe và chính sách quản trị. Không tự cấp quyền admin hoặc mở dữ liệu cho client.
