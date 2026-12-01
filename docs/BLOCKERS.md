@@ -23,3 +23,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - RPC giữ/hủy khứ hồi đã viết mã, cần bảng cặp đơn bất biến, ràng buộc không cho thao tác đơn lẻ phá cặp, xác nhận hai chiều và kiểm thử đa phiên. Không bật API khứ hồi trước khi đủ các điều kiện này.
 
 - Dashboard: RPC thống kê theo vai trò đã viết mã; cần adapter máy chủ và kiểm thử staging với tài khoản khác chủ, dữ liệu thực, nhà xe và chính sách quản trị. Không tự cấp quyền admin hoặc mở dữ liệu cho client.
+
+- Khứ hồi: đã bổ sung cặp và xác nhận nguyên tử ở bản nháp SQL, guard ở dispatcher lệnh đơn lẻ. Cần adapter cặp sử dụng duy nhất ID cặp và kiểm tra thành viên trong giữ/hủy, không cho gọi RPC cấp thấp tùy ý; kiểm thử nhiều phiên và tài xế khác nhau. Chưa mở giao dịch production.
