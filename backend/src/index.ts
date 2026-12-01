@@ -1,5 +1,7 @@
 import {parseSearch} from './search.ts';
-type Env = { ALLOWED_ORIGINS?: string };
+import {lookupTrips} from './search-repository.ts';
+import type {SearchEnv} from './search-repository.ts';
+type Env = SearchEnv & { ALLOWED_ORIGINS?: string };
 export default {async fetch(request:Request, env:Env={}):Promise<Response>{
  const url=new URL(request.url);
  const origin=request.headers.get("Origin");
@@ -19,7 +21,10 @@ export default {async fetch(request:Request, env:Env={}):Promise<Response>{
  if(request.method==="GET"&&url.pathname==="/health")return json({service:"xeghep247-api",status:"ok",database:"not_configured"});
  if(url.pathname==="/trips/search"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
-  if(!parseSearch(url))return json({error:"invalid_search"},400);
+  const query=parseSearch(url);
+  if(!query)return json({error:"invalid_search"},400);
+  const results=await lookupTrips(query,env);
+  if(results)return json(results);
   return json({error:"search_not_configured"},503);
  }
  return json({error:"not_found"},404);
