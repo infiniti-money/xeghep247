@@ -2,7 +2,7 @@
 begin;
 -- Dọn cặp hết hạn nguyên tử; sức chứa tính từ ghế còn hoạt động, không cộng bộ đếm.
 create function public.expire_roundtrip_pair(p_pair uuid)
-returns integer language plpgsql security invoker set search_path=pg_catalog,public as $
+returns integer language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare n integer; cutoff timestamptz;
 begin
  perform 1 from public.trips t where t.id in(select q.trip_id from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id where m.pair_id=p_pair) order by t.id for update;
@@ -13,11 +13,11 @@ begin
  get diagnostics n=row_count;
  update public.passenger_bookings q set status='requested' where q.status='held' and q.id in(select booking_id from public.roundtrip_pair_members where pair_id=p_pair);
  return n;
-end $;
+end $$;
 revoke all on function public.expire_roundtrip_pair(uuid) from public,anon,authenticated;
 grant execute on function public.expire_roundtrip_pair(uuid) to service_role;
 create or replace function public.hold_booking_seats(p_actor uuid,p_booking uuid,p_codes text[])
-returns timestamptz language plpgsql security invoker set search_path=pg_catalog,public,extensions as $
+returns timestamptz language plpgsql security invoker set search_path=pg_catalog,public,extensions as $$
 declare b public.passenger_bookings%rowtype; t public.trips%rowtype; v public.vehicles%rowtype; deadline timestamptz; n integer;
 begin
  select * into b from public.passenger_bookings where id=p_booking and passenger_id=p_actor;
@@ -48,7 +48,7 @@ begin
  select b.id,t.id,x,b.from_stop,b.to_stop,'held',deadline from unnest(p_codes) x;
  update public.passenger_bookings set status='held' where id=b.id;
  return deadline;
-end $;
+end $$;
 
 create or replace function public.hold_roundtrip_seats(p_actor uuid,p_out uuid,p_back uuid,p_out_codes text[],p_back_codes text[],p_charter boolean default false)
 returns timestamptz language plpgsql security invoker set search_path=pg_catalog,public as $$
@@ -141,7 +141,7 @@ grant execute on function public.hold_roundtrip_pair(uuid,uuid,text[],text[],boo
 
 -- Ràng buộc cuối giao dịch: không cho một chiều đổi trạng thái độc lập.
 create function public.check_roundtrip_state() returns trigger
-language plpgsql security invoker set search_path=pg_catalog,public as $
+language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare bid uuid; pid uuid; n integer; states integer;
 begin
  if TG_TABLE_NAME='roundtrip_pair_members' then bid:=new.booking_id;
@@ -160,7 +160,7 @@ begin
  or (q.status in ('requested','cancelled') and exists(select 1 from public.seat_reservations s where s.booking_id=q.id and s.status in ('held','confirmed')))
  )) then raise exception 'paired_booking_requires_roundtrip'; end if;
  return null;
-end $;
+end $$;
 create constraint trigger roundtrip_booking_state after update on public.passenger_bookings deferrable initially deferred for each row execute function public.check_roundtrip_state();
 create constraint trigger roundtrip_seat_state after insert or update or delete on public.seat_reservations deferrable initially deferred for each row execute function public.check_roundtrip_state();
 create constraint trigger roundtrip_member_state after insert on public.roundtrip_pair_members deferrable initially deferred for each row execute function public.check_roundtrip_state();
@@ -169,7 +169,7 @@ revoke all on function public.check_roundtrip_state() from public,anon,authentic
 
 -- Mỗi lần gọi chỉ xử lý một cặp để không giữ khóa nhiều cặp trái thứ tự.
 create function public.expire_next_roundtrip_pair()
-returns integer language plpgsql security invoker set search_path=pg_catalog,public as $
+returns integer language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare pid uuid;
 begin
  select m.pair_id into pid from public.roundtrip_pair_members m
@@ -178,7 +178,7 @@ begin
  order by s.expires_at,m.pair_id limit 1;
  if not found then return 0;end if;
  return public.expire_roundtrip_pair(pid);
-end $;
+end $$;
 revoke all on function public.expire_next_roundtrip_pair() from public,anon,authenticated;
 grant execute on function public.expire_next_roundtrip_pair() to service_role;
 
