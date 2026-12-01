@@ -1,5 +1,55 @@
 -- Giữ/hủy hai đơn đã được máy chủ tạo và định giá. Không tự tạo đơn hoặc thanh toán.
 begin;
+-- Dọn cặp hết hạn nguyên tử; sức chứa tính từ ghế còn hoạt động, không cộng bộ đếm.
+create function public.expire_roundtrip_pair(p_pair uuid)
+returns integer language plpgsql security invoker set search_path=pg_catalog,public as $
+declare n integer; cutoff timestamptz;
+begin
+ perform 1 from public.trips t where t.id in(select q.trip_id from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id where m.pair_id=p_pair) order by t.id for update;
+ perform 1 from public.passenger_bookings q where q.id in(select booking_id from public.roundtrip_pair_members where pair_id=p_pair) order by q.id for update;
+ cutoff:=clock_timestamp();
+ if not exists(select 1 from public.roundtrip_pair_members m join public.seat_reservations s on s.booking_id=m.booking_id where m.pair_id=p_pair and s.status='held' and s.expires_at<=cutoff) then return 0;end if;
+ update public.seat_reservations s set status='expired' where s.status='held' and s.booking_id in(select booking_id from public.roundtrip_pair_members where pair_id=p_pair);
+ get diagnostics n=row_count;
+ update public.passenger_bookings q set status='requested' where q.status='held' and q.id in(select booking_id from public.roundtrip_pair_members where pair_id=p_pair);
+ return n;
+end $;
+revoke all on function public.expire_roundtrip_pair(uuid) from public,anon,authenticated;
+grant execute on function public.expire_roundtrip_pair(uuid) to service_role;
+create or replace function public.hold_booking_seats(p_actor uuid,p_booking uuid,p_codes text[])
+returns timestamptz language plpgsql security invoker set search_path=pg_catalog,public,extensions as $
+declare b public.passenger_bookings%rowtype; t public.trips%rowtype; v public.vehicles%rowtype; deadline timestamptz; n integer;
+begin
+ select * into b from public.passenger_bookings where id=p_booking and passenger_id=p_actor;
+ if not found then raise exception 'booking_not_found'; end if;
+ select * into t from public.trips where id=b.trip_id for update;
+ select * into b from public.passenger_bookings where id=p_booking and passenger_id=p_actor for update;
+ if not found then raise exception 'booking_not_found'; end if;
+ select * into v from public.vehicles where id=t.vehicle_id for share;
+ if t.status<>'open' or t.departure_time<=clock_timestamp() or not v.passenger_eligible or t.service_type not in ('passenger','tourism') then raise exception 'trip_unavailable'; end if;
+ if b.status not in ('requested','held') then raise exception 'booking_state'; end if;
+ if p_codes is null or cardinality(p_codes)<>b.seats or b.seats>v.passenger_seats or b.seats>t.available_seats then raise exception 'invalid_seats'; end if;
+ select count(distinct x) into n from unnest(p_codes) x;
+ if n<>b.seats then raise exception 'invalid_seats'; end if;
+ if (select count(*) from public.trip_seats s join public.seat_layouts l on l.vehicle_id=v.id and l.seat_code=s.seat_code where s.trip_id=t.id and s.seat_code=any(p_codes))<>b.seats then raise exception 'invalid_inventory'; end if;
+ -- Capacity is checked per segment, not globally decremented: adjacent legs can reuse seats.
+ update public.seat_reservations set status='expired' where trip_id=t.id and status='held' and expires_at<=clock_timestamp() and not exists(select 1 from public.roundtrip_pair_members m where m.booking_id=seat_reservations.booking_id);
+ update public.passenger_bookings q set status='requested' where q.trip_id=t.id and q.status='held' and not exists(select 1 from public.roundtrip_pair_members m where m.booking_id=q.id) and not exists(select 1 from public.seat_reservations r where r.booking_id=q.id and r.status='held');
+ if exists(select 1 from public.seat_reservations where booking_id=b.id and status='held') then
+  if (select array_agg(seat_code order by seat_code) from public.seat_reservations where booking_id=b.id and status='held')=(select array_agg(x order by x) from unnest(p_codes) x) then
+   return (select min(expires_at) from public.seat_reservations where booking_id=b.id and status='held');
+  end if;
+  raise exception 'active_hold_exists';
+ end if;
+ if exists(select 1 from public.trip_stops s where s.trip_id=t.id and s.stop_index>=b.from_stop and s.stop_index<b.to_stop and
+ (select count(*) from public.seat_reservations r where r.trip_id=t.id and r.status in ('held','confirmed') and r.from_stop<=s.stop_index and r.to_stop>s.stop_index)+b.seats>least(v.passenger_seats,t.available_seats)) then raise exception 'capacity_exceeded'; end if;
+ deadline:=clock_timestamp()+interval '10 minutes';
+ insert into public.seat_reservations(booking_id,trip_id,seat_code,from_stop,to_stop,status,expires_at)
+ select b.id,t.id,x,b.from_stop,b.to_stop,'held',deadline from unnest(p_codes) x;
+ update public.passenger_bookings set status='held' where id=b.id;
+ return deadline;
+end $;
+
 create or replace function public.hold_roundtrip_seats(p_actor uuid,p_out uuid,p_back uuid,p_out_codes text[],p_back_codes text[],p_charter boolean default false)
 returns timestamptz language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare a public.passenger_bookings%rowtype; b public.passenger_bookings%rowtype; ta public.trips%rowtype; tb public.trips%rowtype; va public.vehicles%rowtype; vb public.vehicles%rowtype; da timestamptz; db timestamptz; deadline timestamptz;
@@ -38,6 +88,7 @@ begin
   then raise exception 'charter_capacity';end if;
  elsif a.seats<>b.seats then raise exception 'invalid_pair';end if;
  -- Lỗi ở chiều về hủy toàn bộ thay đổi chiều đi trong cùng giao dịch.
+ perform public.expire_roundtrip_pair((select pair_id from public.roundtrip_pair_members where booking_id=p_out));
  da:=public.hold_booking_seats(p_actor,p_out,p_out_codes);
  db:=public.hold_booking_seats(p_actor,p_back,p_back_codes);
  deadline:=least(da,db);
