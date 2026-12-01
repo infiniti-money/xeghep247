@@ -13,3 +13,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - Tìm chuyến PostGIS: lược đồ hiện có địa chỉ/tọa độ chi tiết nhưng thiếu mã địa danh công khai đã chuẩn hóa và nguồn tọa độ/định tuyến được phép sử dụng. Cần xác minh điều kiện công khai chuyến, ghép theo chặng, tồn ghế thực và khứ hồi; chỉ trả DTO tối thiểu phiên bản 1 từ API, không cấp đọc trực tiếp bảng trips cho anon, không đưa service_role vào frontend. Chưa kết nối dự án Supabase hoặc chạy migration production.
 
 - Kết nối sau: chỉ bật SEARCH_ENABLED=true sau khi nghiệm thu RPC, dữ liệu địa danh công khai và quyền, dùng SUPABASE_URL và SUPABASE_SECRET_KEY trong kho bí mật Worker; không đặt secret vào NEXT_PUBLIC_*. Bản nháp SQL chạy CI nội bộ, chưa migration production. Cần xác thực, kiểm thử hành khách/du lịch theo đoạn và khứ hồi, xác minh tài xế/giấy tờ và điều kiện công khai trước khi mở tìm kiếm thực tế. Không bật billing.
+
+- Ghép hàng: đã xây dựng bản nháp RPC hai bên; cần API xác thực lấy actor từ phiên xác minh, kiểm thử cạnh tranh nhiều đơn/chuyến và xác minh quy trình hủy/hoàn phí trước khi bật giao dịch. Không nhận actor do trình duyệt tự khai báo.
