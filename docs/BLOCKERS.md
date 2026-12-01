@@ -19,3 +19,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - GitHub Pages: lượt 46733036259 chạy lại thành công, lượt 46734308137 tải artifact 15535745543 thành công nhưng deploy báo chưa thấy metadata. Đã xác minh artifact tồn tại qua REST API. Bổ sung kiểm tra đúng ID/run, tối đa 8 lượt, quyền actions:read, kiểm thử bằng gh giả lập; chỉ deploy nếu metadata xuất hiện. Chờ CI và triển khai main thực tế; không khôi phục demo.
 
 - Du lịch: còn triển khai giữ/hủy cả hai chiều trong cùng giao dịch và khóa bao xe toàn chuyến; truy vấn tồn ghế chỉ là ảnh chụp thời điểm đọc. Cần dữ liệu lịch trình, địa danh và chính sách giá đã phê duyệt. Không bật production.
+
+- RPC giữ/hủy khứ hồi đã viết mã, cần bảng cặp đơn bất biến, ràng buộc không cho thao tác đơn lẻ phá cặp, xác nhận hai chiều và kiểm thử đa phiên. Không bật API khứ hồi trước khi đủ các điều kiện này.
