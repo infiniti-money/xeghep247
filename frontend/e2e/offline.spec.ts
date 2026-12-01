@@ -45,3 +45,20 @@ test("responsive và điều hướng bàn phím",async({page})=>{
  await expect(page.getByRole("heading",{name:"Chuyến của tôi"})).toBeVisible();
  await expect(nav.getByRole("button",{name:"Chuyến của tôi"})).toHaveAttribute("aria-current","page");
 });
+
+test("bản nháp đăng hàng không gửi giao dịch",async({page})=>{
+ await page.getByRole("button",{name:/Gửi hàng/}).click();
+ await page.getByRole("heading",{name:"Đăng hàng cần vận chuyển"}).scrollIntoViewIfNeeded();
+ await page.getByLabel("Địa danh lấy hàng").fill("Hà Nội");
+ await page.getByLabel("Địa danh giao hàng").fill("Huế");
+ await page.getByLabel("Lấy hàng từ").fill("2099-01-01T07:00");
+ await page.getByLabel("Lấy hàng đến").fill("2099-01-01T10:00");
+ await page.getByLabel("Khối lượng hàng (kg)").fill("20");
+ await page.getByLabel("Thể tích hàng (m³)").fill("0.25");
+ await page.getByLabel("Loại hàng").fill("Hộp");
+ await page.getByRole("button",{name:"Kiểm tra bản nháp hàng"}).click();
+ await expect(page.getByText("Bản nháp hàng hợp lệ. Chưa tạo đơn hàng.")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Gửi yêu cầu vận chuyển"})).toBeDisabled();
+ await page.getByRole("button",{name:"Xóa bản nháp hàng"}).click();
+ await expect(page.getByLabel("Địa danh lấy hàng")).toHaveValue("");
+});
