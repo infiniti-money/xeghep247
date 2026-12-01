@@ -31,3 +31,5 @@ P2 (2026-12-02): Bổ sung bản nháp giao dịch xác nhận ghép hàng hai b
 P2/P4: Xây dựng truy vấn tồn ghế theo đoạn và kiểm tra khứ hồi hai chiều từ lịch trình liên kết, địa danh công khai, ngày về Việt Nam, tài xế/xe đủ điều kiện và tồn ghế; bao xe chỉ báo khả năng khi cả hai xe còn toàn bộ ghế. Kiểm thử SQL chưa đồng nghĩa giữ ghế hai chiều nguyên tử. Chưa mở giao dịch, chưa nối adapter.
 
 P2: RPC giữ/hủy hai đơn du lịch đã tạo sẵn trong một giao dịch, khóa hai chuyến theo UUID, dùng kiểm tra ghế/hành lý hiện hữu và hạn giữ chung; bao xe yêu cầu toàn bộ ghế cả hai chiều. Bổ sung kiểm thử rollback, gọi lại và phân quyền. Chưa tạo cặp đơn/giá, chưa có xác nhận hai chiều nguyên tử, chưa khóa việc gọi RPC đơn lẻ đối với cặp đơn; chưa nghiệm thu đa phiên hoặc mở production.
+
+P4: RPC dashboard_summary_v1 trả số liệu theo vai trò đã xác minh trong database, giới hạn đơn/chuyến/giấy tờ theo chủ sở hữu; admin chỉ nhận tổng số. Thêm kiểm thử chặn giả vai trò, hồ sơ chưa xác minh và quyền client. Chưa gắn provider production, chưa có vai trò nhà xe riêng.
