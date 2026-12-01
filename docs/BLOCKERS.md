@@ -25,3 +25,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - Dashboard: RPC thống kê theo vai trò đã viết mã; cần adapter máy chủ và kiểm thử staging với tài khoản khác chủ, dữ liệu thực, nhà xe và chính sách quản trị. Không tự cấp quyền admin hoặc mở dữ liệu cho client.
 
 - Khứ hồi: đã bổ sung cặp và xác nhận nguyên tử ở bản nháp SQL, guard ở dispatcher lệnh đơn lẻ. Cần adapter cặp sử dụng duy nhất ID cặp và kiểm tra thành viên trong giữ/hủy, không cho gọi RPC cấp thấp tùy ý; kiểm thử nhiều phiên và tài xế khác nhau. Chưa mở giao dịch production.
+
+- Cặp khứ hồi: đã chuẩn bị giữ/hủy theo ID cặp trong SQL, cần nghiệm thu CI, adapter và giới hạn RPC cấp thấp một chiều (service_role vẫn có quyền trực tiếp); chưa mở giao dịch. Cần kiểm thử nhiều phiên và hai tài xế khác nhau.
