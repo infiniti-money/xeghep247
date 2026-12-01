@@ -15,6 +15,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --experimental-strip-types --test backend/tests/*.test.mjs
+      - name: Kiểm thử chờ metadata Pages
+        run: bash scripts/test-wait-pages-artifact.sh
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
