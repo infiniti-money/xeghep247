@@ -7,3 +7,5 @@
 - [ ] Kiểm thử trình duyệt mobile/desktop, keyboard, accessibility, loading/error/empty states, end-to-end với môi trường test.
 
 Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như thật; không nhập địa chỉ cá nhân vào bản nháp. Giao diện hợp lệ không thay thế nghiệm thu nghiệp vụ, tài xế, xe, tồn ghế và quyền ở máy chủ.
+
+- [ ] Chi tiết chuyến và sơ đồ ghế theo đoạn: hợp đồng đọc DTO tối thiểu, provider độc lập mặc định tắt, chỉ chọn ghế từ kết quả hợp lệ, không giữ chỗ. Cần adapter database kiểm tra công bố chuyến/ghế và kiểm thử browser; không coi dữ liệu nội bộ là production.
