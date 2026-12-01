@@ -1,0 +1,9 @@
+export type Profile={id:string;role:"passenger"|"shipper"|"driver"|"admin";isVerified:boolean;fullName:string};
+export type SessionProvider={signIn(email:string,password:string):Promise<string|null>;register(email:string,password:string):Promise<boolean>;signOut(token:string):Promise<void>};
+type Options={fetcher?:typeof fetch;signal?:AbortSignal};
+export function decodeProfile(value:unknown):Profile|null;
+export function validateCredentials(email:string,password:string,registration?:boolean):boolean;
+export function loadProfile(base:string|undefined,token:string,options?:Options):Promise<Profile|null>;
+export function signInAccount(provider:SessionProvider|undefined,base:string|undefined,email:string,password:string,options?:Options):Promise<{status:"success";token:string;profile:Profile}|{status:"unconfigured"|"invalid"|"denied"|"error"}>;
+export function registerAccount(provider:SessionProvider|undefined,email:string,password:string):Promise<"unconfigured"|"invalid"|"pending"|"error">;
+export function dashboardFor(profile:Profile|null):string[];
