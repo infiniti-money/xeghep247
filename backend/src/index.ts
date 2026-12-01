@@ -7,8 +7,12 @@ import {decodeDetail,decodeSeats} from './trip-detail.mjs';
 type DetailProvider={detail(id:string):Promise<unknown>;seats(id:string,from:number,to:number):Promise<unknown>};
 import {handleCommand} from './command-handler.ts';
 import type {CommandProvider} from './command-handler.ts';
+import {decodeDashboard} from './dashboard.mjs';
+import type {Role} from './auth.ts';
+// Provider phải giới hạn dữ liệu theo actorId và quyền ở database, không lấy ID từ URL.
+type DashboardProvider={summary(actorId:string,role:Role):Promise<unknown>};
 type Env = SearchEnv & { ALLOWED_ORIGINS?: string };
-export function createWorker(provider?:IdentityProvider,details?:DetailProvider,commands?:CommandProvider){return {async fetch(request:Request, env:Env={}):Promise<Response>{
+export function createWorker(provider?:IdentityProvider,details?:DetailProvider,commands?:CommandProvider,dashboard?:DashboardProvider){return {async fetch(request:Request, env:Env={}):Promise<Response>{
  const url=new URL(request.url);
  const origin=request.headers.get("Origin");
  const allowed=(env.ALLOWED_ORIGINS??"").split(",").map(x=>x.trim()).filter(x=>{
@@ -25,8 +29,8 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider,
  }
  if(request.method==="OPTIONS"){
   const requested=request.headers.get("Access-Control-Request-Headers")?.trim().toLowerCase();
-  if(!origin||!["/health","/trips/search","/profile","/trips/detail","/trips/seats"].includes(url.pathname)||request.headers.get("Access-Control-Request-Method")!=="GET"||(requested&&(url.pathname!=="/profile"||requested!=="authorization"))) return json({error:"invalid_preflight"},400);
-  if(url.pathname==="/profile"&&requested==="authorization")headers.set("Access-Control-Allow-Headers","Authorization");
+  if(!origin||!["/health","/trips/search","/profile","/trips/detail","/trips/seats","/dashboard"].includes(url.pathname)||request.headers.get("Access-Control-Request-Method")!=="GET"||(requested&&(!["/profile","/dashboard"].includes(url.pathname)||requested!=="authorization"))) return json({error:"invalid_preflight"},400);
+  if(["/profile","/dashboard"].includes(url.pathname)&&requested==="authorization")headers.set("Access-Control-Allow-Headers","Authorization");
   headers.set("Access-Control-Allow-Methods","GET");
   headers.set("Vary","Origin, Access-Control-Request-Method, Access-Control-Request-Headers");
   return new Response(null,{status:204,headers});
@@ -35,6 +39,14 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider,
  if(url.pathname==="/commands"){
   if(request.method!=="POST"){headers.set("Allow","POST");return new Response(null,{status:405,headers});}
   const result=await handleCommand(request,provider,commands);return json(result.body,result.status);
+ }
+ if(url.pathname==="/dashboard"){
+  if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
+  if(url.search)return json({error:"invalid_dashboard_query"},400);
+  if(!dashboard)return json({error:"dashboard_not_configured"},503);
+  const result=await authenticate(request,provider);if(result.status!==200)return json({error:result.error},result.status);
+  if(!result.actor.isVerified)return json({error:"forbidden"},403);
+  try{const dto=decodeDashboard(await dashboard.summary(result.actor.id,result.actor.role),result.actor.role);return dto?json(dto):json({error:"dashboard_unavailable"},503);}catch{return json({error:"dashboard_unavailable"},503);}
  }
  if(url.pathname==="/profile"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
