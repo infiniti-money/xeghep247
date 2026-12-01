@@ -30,7 +30,7 @@ begin
  if (select count(*) from seat_reservations where booking_id in(x,y) and status='confirmed')<>2 then raise exception 'Thiếu ghế xác nhận';end if;
  if not cancel_roundtrip_pair(p,pair) or not cancel_roundtrip_pair(p,pair) then raise exception 'Hủy cặp lỗi';end if;
  if exists(select 1 from seat_reservations where booking_id in(x,y) and status in ('held','confirmed')) then raise exception 'Còn ghế sau hủy';end if;
-end$;
+end $$;
 set local role authenticated;
 do $$begin if has_function_privilege(current_user,'public.register_roundtrip_pair(uuid,uuid,uuid)','EXECUTE') or has_function_privilege(current_user,'public.confirm_roundtrip_pair(uuid,uuid)','EXECUTE') or has_function_privilege(current_user,'public.hold_roundtrip_pair(uuid,uuid,text[],text[],boolean)','EXECUTE') or has_function_privilege(current_user,'public.cancel_roundtrip_pair(uuid,uuid)','EXECUTE') or has_table_privilege(current_user,'public.roundtrip_pair_members','SELECT') then raise exception 'Lộ cặp đơn';end if;end$$;
 reset role;

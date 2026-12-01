@@ -66,7 +66,7 @@ revoke all on function public.hold_roundtrip_seats(uuid,uuid,uuid,text[],text[],
 grant execute on function public.hold_roundtrip_seats(uuid,uuid,uuid,text[],text[],boolean),public.cancel_roundtrip_seats(uuid,uuid,uuid) to service_role;
 -- Điểm vào nghiệp vụ chỉ nhận ID cặp, không nhận hai ID đơn tùy ý.
 create function public.hold_roundtrip_pair(p_actor uuid,p_pair uuid,p_out_codes text[],p_back_codes text[],p_charter boolean default false)
-returns timestamptz language plpgsql security invoker set search_path=pg_catalog,public as $
+returns timestamptz language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare a uuid;b uuid;
 begin
  select m.booking_id into a from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id where m.pair_id=p_pair and m.leg='out' and q.passenger_id=p_actor;
@@ -74,9 +74,9 @@ begin
  select m.booking_id into b from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id where m.pair_id=p_pair and m.leg='back' and q.passenger_id=p_actor;
  if not found then raise exception 'booking_not_found';end if;
  return public.hold_roundtrip_seats(p_actor,a,b,p_out_codes,p_back_codes,p_charter);
-end $;
+end $$;
 create function public.cancel_roundtrip_pair(p_actor uuid,p_pair uuid)
-returns boolean language plpgsql security invoker set search_path=pg_catalog,public as $
+returns boolean language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare a uuid;b uuid;
 begin
  select m.booking_id into a from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id where m.pair_id=p_pair and m.leg='out' and q.passenger_id=p_actor;
@@ -84,7 +84,7 @@ begin
  select m.booking_id into b from public.roundtrip_pair_members m join public.passenger_bookings q on q.id=m.booking_id where m.pair_id=p_pair and m.leg='back' and q.passenger_id=p_actor;
  if not found then raise exception 'booking_not_found';end if;
  return public.cancel_roundtrip_seats(p_actor,a,b);
-end $;
+end $$;
 revoke all on function public.hold_roundtrip_pair(uuid,uuid,text[],text[],boolean),public.cancel_roundtrip_pair(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.hold_roundtrip_pair(uuid,uuid,text[],text[],boolean),public.cancel_roundtrip_pair(uuid,uuid) to service_role;
 commit;

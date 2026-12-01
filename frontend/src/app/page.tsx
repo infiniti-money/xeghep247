@@ -5,6 +5,7 @@ import type {SearchTrip} from "./trip-search.mjs";
 const formatTime=(value:string)=>new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(value));
 import {checkApi} from "./api-health.mjs";
 import TripDraftForm from "./trip-draft-form";
+import CargoDraftForm from "./cargo-draft-form";
 import AccountPanel from "./account-panel";
 import TripDetailPanel from "./trip-detail-panel";
 type Mode="passenger"|"cargo"|"tourism";
@@ -51,6 +52,7 @@ export default function Home(){
  {results.length>0&&<><p>Giá cước và tình trạng chỗ cần được xác nhận. Chưa nhận đặt chuyến.</p><ul className="grid gap-3" aria-label="Danh sách chuyến">{results.map(trip=><li key={trip.id} className="notice"><strong>{modes.find(m=>m.id===trip.service)?.title}</strong><p>Khởi hành: {formatTime(trip.departureTime)}</p><p>Dự kiến đến: {formatTime(trip.arrivalTime)}</p><button type="button" className="secondary" onClick={()=>setSelectedTrip(trip)}>Xem chi tiết</button><button className="primary" disabled>Chưa mở đặt chuyến</button></li>)}</ul></>}
  </section>}
  {selectedTrip&&<TripDetailPanel key={selectedTrip.id} trip={selectedTrip} quantity={Number(quantity)} onClose={()=>setSelectedTrip(null)}/>}
+ {mode==="cargo"&&<CargoDraftForm/>}
  <section className="panel"><h2>Khám phá dịch vụ</h2><div className="feature-grid">{["Xe tiện chuyến","Bao xe riêng","Gửi hàng liên tỉnh","Ghép đoàn du lịch","Xe chiều về","Đưa đón sân bay"].map(x=><span key={x}>{x}</span>)}</div></section></>}
  {view==="activity"&&<section className="panel"><h1>Chuyến của tôi</h1><p>Đăng nhập khi hệ thống xác thực sẵn sàng để xem lịch sử chuyến.</p></section>}
  {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><TripDraftForm/><button className="primary" disabled>Đăng chuyến</button></section>}
