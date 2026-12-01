@@ -9,3 +9,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - Frontend: cấu hình NEXT_PUBLIC_API_URL là origin HTTPS của Worker (không chứa thông tin bí mật); Worker cần CORS cho origin Cloudflare Pages và kiểm tra trạng thái sẵn sàng thực tế của cơ sở dữ liệu. Kiểm tra trạng thái không thay thế xác thực hoặc nghiệm thu nghiệp vụ.
 
 - Worker: đặt ALLOWED_ORIGINS thành danh sách nguồn HTTPS chính xác, phân cách bằng dấu phẩy (không có dấu gạch chéo cuối, ký tự đại diện hoặc đường dẫn). CORS không thay thế xác thực; các API ghi dữ liệu yêu cầu xác thực phải có chính sách phân quyền và preflight riêng.
+
+- Tìm chuyến PostGIS: lược đồ hiện có địa chỉ/tọa độ chi tiết nhưng thiếu mã địa danh công khai đã chuẩn hóa và nguồn tọa độ/định tuyến được phép sử dụng. Cần xác minh điều kiện công khai chuyến, ghép theo chặng, tồn ghế thực và khứ hồi; chỉ trả DTO tối thiểu phiên bản 1 từ API, không cấp đọc trực tiếp bảng trips cho anon, không đưa service_role vào frontend. Chưa kết nối dự án Supabase hoặc chạy migration production.
