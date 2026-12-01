@@ -17,3 +17,5 @@ Không chặn việc viết mã và kiểm thử độc lập; không kích ho�
 - Ghép hàng: đã xây dựng bản nháp RPC hai bên; cần API xác thực lấy actor từ phiên xác minh, kiểm thử cạnh tranh nhiều đơn/chuyến và xác minh quy trình hủy/hoàn phí trước khi bật giao dịch. Không nhận actor do trình duyệt tự khai báo.
 
 - GitHub Pages: lượt 46733036259 chạy lại thành công, lượt 46734308137 tải artifact 15535745543 thành công nhưng deploy báo chưa thấy metadata. Đã xác minh artifact tồn tại qua REST API. Bổ sung kiểm tra đúng ID/run, tối đa 8 lượt, quyền actions:read, kiểm thử bằng gh giả lập; chỉ deploy nếu metadata xuất hiện. Chờ CI và triển khai main thực tế; không khôi phục demo.
+
+- Du lịch: còn triển khai giữ/hủy cả hai chiều trong cùng giao dịch và khóa bao xe toàn chuyến; truy vấn tồn ghế chỉ là ảnh chụp thời điểm đọc. Cần dữ liệu lịch trình, địa danh và chính sách giá đã phê duyệt. Không bật production.
