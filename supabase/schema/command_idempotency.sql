@@ -33,6 +33,12 @@ begin
    select array_agg(v) into codes from jsonb_array_elements_text(p_command->'seatCodes') v;
   elsif p_command-'kind'-'bookingId'<>'{}'::jsonb then raise exception 'invalid_command';end if;
  else raise exception 'unsupported_command';end if;
+ -- Khóa chuyến rồi đơn để đồng bộ với đăng ký cặp; không cho API đơn lẻ thay đổi cặp.
+ if k in ('seat:hold','seat:confirm','seat:cancel') then
+  perform 1 from public.trips where id=(select trip_id from public.passenger_bookings where id=target) for update;
+  perform 1 from public.passenger_bookings where id=target for update;
+  if exists(select 1 from public.roundtrip_pair_members where booking_id=target) then raise exception 'paired_booking_requires_roundtrip';end if;
+ end if;
  -- Cùng actor/key được khóa bởi unique index; lỗi RPC rollback cả biên nhận.
  insert into public.command_receipts(actor_id,request_key,command) values(p_actor,p_key,p_command) on conflict do nothing;
  select * into r from public.command_receipts where actor_id=p_actor and request_key=p_key for update;
