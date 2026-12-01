@@ -1,7 +1,9 @@
 # Ưu tiên giao diện P4
-- [ ] PR giao diện mobile-first: ba dịch vụ, tìm dữ liệu mẫu, xem chi tiết, chọn ghế, bản nháp chuyến, điều hướng tài khoản và tài xế. Chờ CI/build.
-- [ ] GitHub Pages: demo phi thương mại /demo/ với basePath, kiểm tra asset và URL thực tế sau deploy.
-- [ ] Cloudflare Pages: static export root, cấu hình và xác minh URL.
+- [x] Giao diện mobile-first ba dịch vụ; hợp đồng tìm chuyến tối thiểu, kết quả rỗng/lỗi, giờ Việt Nam. PR #22 đã hợp nhất.
+- [x] GitHub Pages chỉ xuất tài liệu kỹ thuật, không phát hành /demo/.
+- [ ] Bản nháp đăng chuyến ba dịch vụ, giới hạn kg/m³, số ghế, giờ đi/đến, điểm trung gian, khứ hồi và bao xe. Kiểm tra nội bộ, chờ CI; không lưu/gửi dữ liệu và nút đăng thật vẫn khóa.
+- [ ] Cloudflare Pages: static export root, cấu hình và xác minh URL sau khi hoàn thiện.
 - [ ] UI kết nối Auth/API thật, phân quyền thực, đăng hàng, chuyến/đơn, lịch trình, quản trị, bản đồ và giá cước.
 - [ ] Kiểm thử trình duyệt mobile/desktop, keyboard, accessibility, loading/error/empty states, end-to-end với môi trường test.
-Demo chỉ dùng dữ liệu mẫu, bản nháp trong bộ nhớ, không nhận đặt xe thật. Vai trò mẫu không cấp quyền. Không nhập dữ liệu cá nhân. Không coi UI là nghiệm thu nghiệp vụ.
+
+Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như thật; không nhập địa chỉ cá nhân vào bản nháp. Giao diện hợp lệ không thay thế nghiệm thu nghiệp vụ, tài xế, xe, tồn ghế và quyền ở máy chủ.

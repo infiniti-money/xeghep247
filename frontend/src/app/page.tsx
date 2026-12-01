@@ -4,6 +4,7 @@ import {searchTrips} from "./trip-search.mjs";
 import type {SearchTrip} from "./trip-search.mjs";
 const formatTime=(value:string)=>new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(value));
 import {checkApi} from "./api-health.mjs";
+import TripDraftForm from "./trip-draft-form";
 type Mode="passenger"|"cargo"|"tourism";
 type View="home"|"activity"|"driver"|"account";
 const modes:{id:Mode;title:string;desc:string;icon:string}[]=[{id:"passenger",title:"Xe ghép",desc:"Đi chung, đưa đón tận nơi",icon:"🚗"},{id:"cargo",title:"Gửi hàng",desc:"Ghép hàng dọc tuyến",icon:"📦"},{id:"tourism",title:"Ghế du lịch",desc:"Ghép đoàn, limousine",icon:"🚌"}];
@@ -48,7 +49,7 @@ export default function Home(){
  </section>}
  <section className="panel"><h2>Khám phá dịch vụ</h2><div className="feature-grid">{["Xe tiện chuyến","Bao xe riêng","Gửi hàng liên tỉnh","Ghép đoàn du lịch","Xe chiều về","Đưa đón sân bay"].map(x=><span key={x}>{x}</span>)}</div></section></>}
  {view==="activity"&&<section className="panel"><h1>Chuyến của tôi</h1><p>Đăng nhập khi hệ thống xác thực sẵn sàng để xem lịch sử chuyến.</p></section>}
- {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><button className="primary" disabled>Đăng chuyến</button></section>}
+ {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><TripDraftForm/><button className="primary" disabled>Đăng chuyến</button></section>}
  {view==="account"&&<section className="panel"><h1>Tài khoản</h1><p role="status">Hệ thống xác thực chưa sẵn sàng.</p><button className="primary" disabled>Đăng nhập</button></section>}
  <div role="status" aria-live="polite">{message&&<p className="notice">{message}</p>}</div>
  <footer>XeGhép247 · Hệ thống đang phát triển · Chưa nhận giao dịch.</footer></main>
