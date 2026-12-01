@@ -166,4 +166,20 @@ create constraint trigger roundtrip_seat_state after insert or update or delete 
 create constraint trigger roundtrip_member_state after insert on public.roundtrip_pair_members deferrable initially deferred for each row execute function public.check_roundtrip_state();
 revoke all on function public.check_roundtrip_state() from public,anon,authenticated;
 
+
+-- Mỗi lần gọi chỉ xử lý một cặp để không giữ khóa nhiều cặp trái thứ tự.
+create function public.expire_next_roundtrip_pair()
+returns integer language plpgsql security invoker set search_path=pg_catalog,public as $
+declare pid uuid;
+begin
+ select m.pair_id into pid from public.roundtrip_pair_members m
+ join public.seat_reservations s on s.booking_id=m.booking_id
+ where s.status='held' and s.expires_at<=clock_timestamp()
+ order by s.expires_at,m.pair_id limit 1;
+ if not found then return 0;end if;
+ return public.expire_roundtrip_pair(pid);
+end $;
+revoke all on function public.expire_next_roundtrip_pair() from public,anon,authenticated;
+grant execute on function public.expire_next_roundtrip_pair() to service_role;
+
 commit;
