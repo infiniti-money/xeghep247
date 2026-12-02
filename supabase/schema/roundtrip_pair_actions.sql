@@ -11,7 +11,8 @@ begin
  if not exists(select 1 from public.roundtrip_pair_members m join public.seat_reservations s on s.booking_id=m.booking_id where m.pair_id=p_pair and s.status='held' and s.expires_at<=cutoff) then return 0;end if;
  update public.seat_reservations s set status='expired' where s.status='held' and s.booking_id in(select booking_id from public.roundtrip_pair_members where pair_id=p_pair);
  get diagnostics n=row_count;
- update public.passenger_bookings q set status='requested' where q.status='held' and q.id in(select booking_id from public.roundtrip_pair_members where pair_id=p_pair);
+ -- Hết hạn làm mất hiệu lực mọi xác nhận của lượt giữ cũ.
+ update public.passenger_bookings q set status='requested', passenger_confirmed_at=null, driver_confirmed_at=null where q.status='held' and q.id in(select booking_id from public.roundtrip_pair_members where pair_id=p_pair);
  return n;
 end $$;
 revoke all on function public.expire_roundtrip_pair(uuid) from public,anon,authenticated;
