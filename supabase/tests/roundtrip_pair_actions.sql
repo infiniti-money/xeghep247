@@ -36,6 +36,9 @@ begin
  if exists(select 1 from seat_reservations where booking_id in(x,y) and status in ('held','confirmed')) then raise exception 'Còn ghế sau hết hạn';end if;
  if (select count(*) from passenger_bookings where id in(x,y) and status='requested')<>2 then raise exception 'Không đồng bộ hết hạn';end if;
  if hold_roundtrip_pair(p,pair,array['A1'],array['A1'],false)<=now() then raise exception 'Không tái sử dụng được ghế';end if;
+ begin perform confirm_booking_seats(p,x);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'paired_booking_requires_roundtrip' then raise;end if;end;
+ begin perform confirm_booking_seats(driver,y);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'paired_booking_requires_roundtrip' then raise;end if;end;
+ if exists(select 1 from passenger_bookings where id in(x,y) and (passenger_confirmed_at is not null or driver_confirmed_at is not null)) then raise exception 'RPC đơn lẻ thay đổi phê duyệt';end if;
  if confirm_roundtrip_pair(p,pair)<>'held' or (select count(*) from passenger_bookings where id in(x,y) and status='confirmed')<>0 then raise exception 'Xác nhận một chiều';end if;
  begin perform execute_existing_command_v1(p,'pair-test-key-0002',jsonb_build_object('kind','seat:cancel','bookingId',y));raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'paired_booking_requires_roundtrip' then raise;end if;end;
  if confirm_roundtrip_pair(driver,pair)<>'confirmed' or confirm_roundtrip_pair(p,pair)<>'confirmed' then raise exception 'Xác nhận cặp lỗi';end if;
