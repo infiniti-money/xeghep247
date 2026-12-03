@@ -16,6 +16,15 @@ insert into tourism_itineraries(trip_id,title,return_trip_id) values ('20000000-
 do $$declare a uuid:='20000000-0000-0000-0000-000000000071'; b uuid:='20000000-0000-0000-0000-000000000072'; p uuid:='00000000-0000-0000-0000-000000000072'; driver uuid:='00000000-0000-0000-0000-000000000071'; x uuid:='40000000-0000-0000-0000-000000000073'; y uuid:='40000000-0000-0000-0000-000000000074'; z uuid:='40000000-0000-0000-0000-000000000075'; pair uuid;
 begin
  insert into passenger_bookings(id,passenger_id,trip_id,service_type,from_stop,to_stop,seats,price_vnd) values(x,p,a,'tourism',0,2,1,100000),(y,p,b,'tourism',0,2,1,100000),(z,p,b,'tourism',0,2,1,100000);
+ -- Đơn một chiều phải yêu cầu xác nhận mới sau khi hết hạn.
+ perform hold_booking_seats(p,z,array['A2']);
+ if confirm_booking_seats(p,z)<>'held' then raise exception 'Xác nhận đơn một chiều lỗi';end if;
+ update seat_reservations set expires_at=clock_timestamp()-interval '1 second' where booking_id=z and status='held';
+ perform hold_booking_seats(p,z,array['A2']);
+ if exists(select 1 from passenger_bookings where id=z and (passenger_confirmed_at is not null or driver_confirmed_at is not null)) then raise exception 'Còn xác nhận cũ của đơn một chiều';end if;
+ if confirm_booking_seats(driver,z)<>'held' then raise exception 'Tái sử dụng xác nhận cũ';end if;
+ if confirm_booking_seats(p,z)<>'confirmed' then raise exception 'Không xác nhận được lượt giữ mới';end if;
+ perform cancel_booking_seats(p,z);
  pair:=register_roundtrip_pair(p,x,y);
  if register_roundtrip_pair(p,x,y)<>pair then raise exception 'Cặp không bất biến';end if;
  begin perform register_roundtrip_pair(p,x,z);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'pair_already_bound' then raise;end if;end;
