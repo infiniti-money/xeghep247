@@ -25,9 +25,13 @@ begin
  if confirm_booking_seats(driver,z)<>'held' then raise exception 'Tái sử dụng xác nhận cũ';end if;
  if confirm_booking_seats(p,z)<>'confirmed' then raise exception 'Không xác nhận được lượt giữ mới';end if;
  perform cancel_booking_seats(p,z);
+ -- Đơn đã hủy phải bị từ chối trước khi kiểm tra thành viên cặp.
+ begin perform register_roundtrip_pair(p,x,z);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'invalid_pair' then raise;end if;end;
  pair:=register_roundtrip_pair(p,x,y);
  if register_roundtrip_pair(p,x,y)<>pair then raise exception 'Cặp không bất biến';end if;
- begin perform register_roundtrip_pair(p,x,z);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'pair_already_bound' then raise;end if;end;
+ -- Kiểm tra cặp trùng bằng đơn mới hợp lệ, độc lập với đơn đã hủy.
+ insert into passenger_bookings(id,passenger_id,trip_id,service_type,from_stop,to_stop,seats,price_vnd) values('40000000-0000-0000-0000-000000000076',p,b,'tourism',0,2,1,100000);
+ begin perform register_roundtrip_pair(p,x,'40000000-0000-0000-0000-000000000076');raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'pair_already_bound' then raise;end if;end;
  begin perform execute_existing_command_v1(p,'pair-test-key-0001',jsonb_build_object('kind','seat:hold','bookingId',x,'seatCodes',jsonb_build_array('A1')));raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'paired_booking_requires_roundtrip' then raise;end if;end;
  begin perform hold_roundtrip_seats(p,x,z,array['A1'],array['A1'],false);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'invalid_pair' then raise;end if;end;
  begin perform cancel_roundtrip_seats(p,x,z);raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'invalid_pair' then raise;end if;end;
