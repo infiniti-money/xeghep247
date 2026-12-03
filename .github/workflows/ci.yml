@@ -60,3 +60,8 @@ jobs:
         env:
           DB_CONTAINER: ${{ job.services.postgres.id }}
         run: bash supabase/tests/concurrency.sh
+
+      - name: Kiểm thử đa phiên khứ hồi
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash supabase/tests/roundtrip_concurrency.sh
