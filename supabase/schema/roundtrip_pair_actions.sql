@@ -35,7 +35,7 @@ begin
  if (select count(*) from public.trip_seats s join public.seat_layouts l on l.vehicle_id=v.id and l.seat_code=s.seat_code where s.trip_id=t.id and s.seat_code=any(p_codes))<>b.seats then raise exception 'invalid_inventory'; end if;
  -- Capacity is checked per segment, not globally decremented: adjacent legs can reuse seats.
  update public.seat_reservations set status='expired' where trip_id=t.id and status='held' and expires_at<=clock_timestamp() and not exists(select 1 from public.roundtrip_pair_members m where m.booking_id=seat_reservations.booking_id);
- update public.passenger_bookings q set status='requested' where q.trip_id=t.id and q.status='held' and not exists(select 1 from public.roundtrip_pair_members m where m.booking_id=q.id) and not exists(select 1 from public.seat_reservations r where r.booking_id=q.id and r.status='held');
+ update public.passenger_bookings q set status='requested', passenger_confirmed_at=null, driver_confirmed_at=null where q.trip_id=t.id and q.status='held' and not exists(select 1 from public.roundtrip_pair_members m where m.booking_id=q.id) and not exists(select 1 from public.seat_reservations r where r.booking_id=q.id and r.status='held');
  if exists(select 1 from public.seat_reservations where booking_id=b.id and status='held') then
   if (select array_agg(seat_code order by seat_code) from public.seat_reservations where booking_id=b.id and status='held')=(select array_agg(x order by x) from unnest(p_codes) x) then
    return (select min(expires_at) from public.seat_reservations where booking_id=b.id and status='held');
