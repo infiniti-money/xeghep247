@@ -17,7 +17,7 @@ export async function searchTrips(base, query, {fetcher=fetch, timeoutMs=5000, s
     url=new URL(base);
     if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash||url.pathname!=="/") return "unconfigured";
   } catch {return "unconfigured";}
-  // Do not silently discard constraints the current server contract cannot enforce.
+  // Không bỏ qua điều kiện mà hợp đồng máy chủ hiện tại chưa hỗ trợ.
   if(query.service==="cargo" && (query.volume==null || query.volume==="")) return "invalid";
   if(query.service!=="cargo" && query.volume!=null) return "invalid";
   if(query.returnDate!=null && (query.service!=="tourism" || !query.returnDate)) return "invalid";
@@ -32,12 +32,13 @@ export async function searchTrips(base, query, {fetcher=fetch, timeoutMs=5000, s
   try {
     const response=await fetcher(target,{signal:controller.signal,credentials:"omit",redirect:"error",cache:"no-store"});
     if(signal?.aborted) return "cancelled";
+    if(controller.signal.aborted) return "error";
     if(response.status===400) return "invalid";
     if(response.status===503) return "unavailable";
     if(!response.ok) return "error";
-    if(response.status!==200 || !response.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return "unsupported_response";
+    if(response.status!==200 || !(response.headers.get("content-type")?.split(";")[0].trim().toLowerCase()==="application/json")) return "unsupported_response";
     let body;
-    try { body=await response.json(); } catch { return signal?.aborted?"cancelled":"unsupported_response"; }
+    try { body=await response.json(); } catch { return signal?.aborted?"cancelled":controller.signal.aborted?"error":"unsupported_response"; }
     if(signal?.aborted) return "cancelled";
     if(controller.signal.aborted) return "error";
     return parseResults(body,query.service) ?? "unsupported_response";
