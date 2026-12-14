@@ -50,3 +50,24 @@ test("không hiển thị kết quả sau khi hủy trong lúc đọc JSON",asyn
  const result=await searchTrips("https://api.example",query,{signal:c.signal,fetcher:async()=>({status:200,ok:true,headers:new Headers({"content-type":"application/json"}),json:async()=>{c.abort();return {version:1,trips:[validTrip]}}})});
  assert.equal(result,"cancelled");
 });
+
+test("chỉ chấp nhận kiểu nội dung JSON chính xác",async()=>{
+ for(const type of ["application/jsonp","application/json-seq","application/json-invalid"]){
+  assert.equal(await searchTrips("https://api.example",query,{fetcher:async()=>new Response(JSON.stringify({version:1,trips:[]}),{headers:{"content-type":type}})}),"unsupported_response");
+ }
+ assert.deepEqual(await searchTrips("https://api.example",query,{fetcher:async()=>new Response(JSON.stringify({version:1,trips:[]}),{headers:{"content-type":"application/json; charset=utf-8"}})}),{status:"success",trips:[]});
+});
+test("phản hồi đến sau thời hạn không được phân loại là kết quả máy chủ",async()=>{
+ const result=await searchTrips("https://api.example",query,{timeoutMs:1,fetcher:async(_url,{signal})=>{
+  await new Promise(resolve=>signal.addEventListener("abort",resolve,{once:true}));
+  return new Response(null,{status:503});
+ }});
+ assert.equal(result,"error");
+});
+test("hết thời hạn khi đọc JSON được phân loại là lỗi kết nối",async()=>{
+ const result=await searchTrips("https://api.example",query,{timeoutMs:1,fetcher:async(_url,{signal})=>({
+  status:200,ok:true,headers:new Headers({"content-type":"application/json"}),
+  json:async()=>{await new Promise(resolve=>signal.addEventListener("abort",resolve,{once:true}));throw Error("aborted");}
+ })});
+ assert.equal(result,"error");
+});
