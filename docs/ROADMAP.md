@@ -37,3 +37,5 @@ P4: RPC dashboard_summary_v1 trả số liệu theo vai trò đã xác minh tron
 P2: Bản nháp cặp đơn khứ hồi có mã cặp và thành viên duy nhất, đăng ký có khóa chuyến/đơn, từ chối API đơn lẻ trên cặp, xác nhận cả hai chiều sau đồng ý của khách và tài xế tương ứng; kiểm thử hồi quy SQL. Chưa gắn route HTTP khứ hồi; RPC cấp thấp vẫn chỉ dành cho máy chủ tin cậy, còn cần kiểm thử đa phiên/khác tài xế/hết hạn và khóa quy trình gọi trực tiếp trước vận hành.
 
 P2: Bổ sung RPC giữ/hủy bằng ID cặp, kiểm tra khách sở hữu cả hai đơn; RPC khứ hồi cấp thấp từ chối ghép hai đơn không thuộc cùng cặp đã đăng ký. Kiểm thử giữ, xác nhận, hủy lặp, cặp sai và quyền. Chưa gắn route HTTP hoặc adapter, chưa nghiệm thu đa phiên và vẫn cần ngăn mọi đường gọi trực tiếp RPC một chiều trước production.
+
+P4 (2026-12-15): Siết kiểu nội dung JSON chính xác và phân loại phản hồi quá thời hạn thành lỗi kết nối, bổ sung ba ca hồi quy. Chờ CI; không mở giao dịch hoặc thay đổi cấu hình production.
