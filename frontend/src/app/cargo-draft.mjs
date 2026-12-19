@@ -1,5 +1,5 @@
 const place=s=>typeof s==="string"&&s.trim().length>=1&&s.length<=120;
-const normalize=s=>s.normalize("NFC").trim().toLocaleLowerCase("vi");
+const normalize=s=>s.normalize("NFC").trim().replace(/\s+/gu," ").toLocaleLowerCase("vi");
 const validTime=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+":00Z"))&&new Date(s+":00Z").toISOString().slice(0,16)===s;
 const amount=(s,max)=>typeof s==="string"&&/^\d+(\.\d{1,2})?$/.test(s)&&Number(s)>0&&Number(s)<=max;
 // Chỉ kiểm tra bản nháp; không định giá, không tạo đơn hoặc lưu dữ liệu cá nhân.
