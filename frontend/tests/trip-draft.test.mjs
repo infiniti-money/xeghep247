@@ -11,3 +11,20 @@ test("du lịch nhiều điểm, khứ hồi và bao xe",()=>{
  for(const extra of [{returnDeparture:"2026-12-30T08:00"},{stops:"Huế"},{stops:"Vinh\nvinh"},{stops:Array.from({length:9},(_,i)=>"Điểm "+i).join("\n")}])assert.equal(validateTripDraft({...t,...extra}).valid,false);
  assert.equal(validateTripDraft({...t,kind:"charter",returnDeparture:""}).valid,true);
 });
+
+test("khứ hồi chấp nhận ngày nhuận, 100 ghế, 8 điểm và giờ về bằng giờ đến",()=>{
+ const stops=["Hà Nam","Ninh Bình","Thanh Hóa","Vinh","Hà Tĩnh","Đồng Hới","Đông Hà","Quảng Trị"].join("\r\n");
+ const boundary={...d,service:"tourism",kind:"round",departure:"2028-02-29T07:00",
+  arrival:"2028-02-29T18:00",returnDeparture:"2028-02-29T18:00",seats:"100",stops};
+ assert.deepEqual(validateTripDraft(boundary),{valid:true,errors:{}});
+ for(const [field,patch] of [
+  ["time",{departure:"2027-02-29T07:00"}],
+  ["capacity",{seats:"101"}],
+  ["stops",{stops:stops+"\r\nPhong Điền"}],
+  ["returnDeparture",{returnDeparture:"2028-02-29T17:59"}],
+ ]){
+  const result=validateTripDraft({...boundary,...patch});
+  assert.equal(result.valid,false);
+  assert.deepEqual(Object.keys(result.errors),[field]);
+ }
+});
