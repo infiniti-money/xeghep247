@@ -65,3 +65,5 @@
 - Commit nhánh gần nhất trước khi cập nhật tài liệu: `cafd2b3ff1ec41c96db50fb38cf614533b590275`; CI chưa chạy/được xác minh trên head cuối cùng.
 - Không thay API, auth, dữ liệu, giao dịch, secrets hoặc cấu hình triển khai. Không merge trước khi CI đúng head SHA đạt và review bắt buộc được đáp ứng.
 - Khôi phục: revert PR/merge commit riêng nếu có hồi quy; không force-push.
+
+- Cập nhật cuối phiên: sửa biểu thức Unicode property/whitespace và dữ liệu escape trong test; chạy Node độc lập xác nhận 5 assertion cốt lõi đạt. Head trước PR: `b5fa52fad2131aec68cc7e3737ef5b88408f99df`; CI GitHub vẫn phải xác minh trên SHA cuối cùng sau commit tài liệu này.
