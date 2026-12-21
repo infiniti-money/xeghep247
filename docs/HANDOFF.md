@@ -63,3 +63,12 @@
 - Kiểm thử mới: từ chối `application/jsonp`, `application/json-seq`, `application/json-invalid`; chấp nhận `application/json; charset=utf-8`; kiểm tra timeout ở cả hai giai đoạn.
 - Chưa có kết quả CI cho nhánh này tại thời điểm bàn giao; phải kiểm tra Node test và workflow đúng head SHA trước khi merge.
 - Không kết nối Supabase/Cloudflare production, không thay đổi dữ liệu hoặc mở giao dịch.
+
+
+
+## Bàn giao P4 — Kiểm tra health API an toàn khi timeout (21/12/2026, UTC+7)
+- Nhánh: `fix/p4-health-timeout-json-guard-20261221`; nền main `fc45b4d7fb6c6b3db9a2f3ab82cb253db4f934b4`.
+- Thay đổi: chỉ chấp nhận HTTP 200 và media type `application/json` chính xác (có thể có tham số); không báo API sẵn sàng nếu timer đã hết hạn trước/sau khi đọc JSON.
+- Kiểm thử mới: phản hồi JSON đến muộn, content-type HTML/JSONP/JSON-seq, timeout trong lúc đọc JSON.
+- Giới hạn: health không xác nhận auth, RPC, quyền dữ liệu hoặc giao dịch; không bật API production.
+- Kiểm thử CI sẽ chạy trên SHA PR; chỉ merge khi toàn bộ required checks và review đạt.

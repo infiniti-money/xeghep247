@@ -43,3 +43,7 @@ P4 (2026-12-21): Bổ sung thao tác đổi nhanh điểm đi/điểm đến nga
 
 
 P4 (2026-12-21, nhánh fix/p4-search-timeout-guard-main-20261221): Siết hợp đồng phản hồi tìm chuyến: chỉ chấp nhận media type application/json chính xác (cho phép tham số charset), từ chối JSONP/JSON-seq/biến thể giả; phân loại timeout ở bước nhận HTTP và đọc JSON thành lỗi kết nối, không biến phản hồi đến muộn thành 503 hoặc dữ liệu hợp lệ. Bổ sung ba ca hồi quy. Chờ CI trên SHA PR; không thay đổi API production, không bật giao dịch.
+
+
+
+P4 (2026-12-21): Siết kiểm tra health phía giao diện: chỉ nhận HTTP 200 với application/json chính xác; từ chối phản hồi đến sau timeout ở cả bước nhận HTTP và đọc JSON. Bổ sung kiểm thử phản hồi trễ và media type sai. Health chỉ phản ánh kết nối/dịch vụ/cơ sở dữ liệu, không thay thế xác thực hoặc xác nhận API nghiệp vụ; không mở giao dịch.
