@@ -86,3 +86,13 @@ P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả
 - [ ] P4.5–P4.8: khu vực hành khách, chủ hàng, tài xế/nhà xe và admin; trạng thái giấy tờ, đơn/chuyến và lịch sử phải gắn dữ liệu theo quyền máy chủ, giao diện khóa khi thiếu API.
 - [ ] P4.9–P4.10: Chromium/WebKit, viewport 390/768/1440, keyboard, screen reader, reduced motion, forced colors, static export và HTTP assets.
 - [ ] Không mở giao dịch, không giả dữ liệu, không triển khai demo công khai hoặc phát hành trước nghiệm thu.
+
+
+## Tiêu chí nghiệm thu P4.1–P4.10 (21/12/2026)
+- P4.1: chuyển đổi 3 dịch vụ; input đúng loại; loading/error/empty; kết quả chỉ từ DTO API thật và booking luôn khóa.
+- P4.2: thứ tự điểm dừng hợp lệ; chặng trả phải sau chặng đón; tồn ghế chỉ nhận từ DTO đúng chuyến/chặng; dữ liệu thiếu hoặc sai phải fail-closed.
+- P4.3–P4.4: tối đa 8 điểm trung gian không trùng; giờ đến sau giờ đi; ngày về sau hành trình đi; chọn xe chiều về hợp lệ; bao xe không tạo xác nhận giả.
+- P4.5–P4.8: dashboard hiển thị đúng role; không có dữ liệu thì trạng thái rỗng; giấy tờ private không tải trực tiếp từ client; mọi nút ghi bị khóa khi thiếu API.
+- P4.9: 390/768/1440px, Chromium và WebKit; keyboard, aria labels/live regions, focus-visible, reduced-motion và forced-colors; không tràn ngang.
+- P4.10: `next build` tạo static export; route gốc, CSS, JS, font và đường dẫn assets HTTP 200 qua static server; không có `/demo/` công khai.
+- Không coi unit test UI là bằng chứng nghiệp vụ production; chưa release v0.1.0 trước khi backend, RLS, concurrency và pháp lý đạt.
