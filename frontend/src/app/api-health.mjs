@@ -14,7 +14,7 @@ export async function checkApi(base, {fetcher=fetch, timeoutMs=5000}={}) {
     if (response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return "unavailable";
     const body = await response.json();
     if (controller.signal.aborted) return "unavailable";
-    if (body?.service !== "xeghep247-api" || body.status !== "ok") return "unavailable";
+    if (body?.service !== "xeghep247-api" || body.status !== "ok" || body.ready !== true) return "unavailable";
     return body.database === "ready" ? "ready" : "database_unavailable";
   } catch { return "unavailable"; }
   finally { clearTimeout(timer); }
