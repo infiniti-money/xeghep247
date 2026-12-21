@@ -72,3 +72,11 @@
 - Kiểm thử mới: phản hồi JSON đến muộn, content-type HTML/JSONP/JSON-seq, timeout trong lúc đọc JSON.
 - Giới hạn: health không xác nhận auth, RPC, quyền dữ liệu hoặc giao dịch; không bật API production.
 - Kiểm thử CI sẽ chạy trên SHA PR; chỉ merge khi toàn bộ required checks và review đạt.
+
+ 
+## Bàn giao P4 — Kiểm tra hợp đồng đầu vào tìm chuyến (21/12/2026, UTC+7)
+- Nhánh: `fix/p4-search-input-contract-20261221`, nền main `56f110e2341caa7e40376d65409fb030a052e580`.
+- Thay đổi dự kiến: kiểm tra service, ngày lịch thực, địa điểm không trùng sau chuẩn hóa Unicode, độ dài địa điểm, số hành khách nguyên 1–16, giới hạn kg/m³ và ngày về du lịch trước khi gửi request.
+- Kiểm thử hồi quy: đầu vào sai không được gọi mạng; ca hợp lệ tiếp tục tới adapter để nhận trạng thái API.
+- Giới hạn: kiểm tra phía client chỉ cải thiện UX; Worker/database phải xác thực độc lập. Không bật API production, không dùng fixture làm dữ liệu thật, không mở giao dịch.
+- CI sẽ được đánh giá trên đúng SHA PR; chưa có kết quả trước khi workflow hoàn tất.
