@@ -23,6 +23,7 @@ export function validateTripDraft(input){
  if(input.service==="tourism"){
   if(!["one","round","charter"].includes(input.kind))errors.kind="Kiểu hành trình không hợp lệ.";
   if(input.kind==="round"&&(!validTime(input.returnDeparture)||input.returnDeparture<input.arrival))errors.returnDeparture="Giờ về phải từ thời điểm đến trở đi.";
+  if(input.kind==="round"&&!vehicleLayoutFor(input.returnVehicleType,1))errors.returnVehicleType="Chọn loại xe chiều về hợp lệ.";
   const stops=typeof input.stops==="string"?input.stops.split("\n").map(s=>s.trim()).filter(Boolean):[];
   const names=[input.origin,...stops,input.destination].filter(place).map(normalized);
   if(stops.length>8||stops.some(s=>!place(s))||new Set(names).size!==names.length)errors.stops="Tối đa 8 điểm trung gian, không trùng nhau hoặc hai đầu tuyến.";
