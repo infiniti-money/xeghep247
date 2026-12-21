@@ -20,3 +20,32 @@ test("Bản nháp chuyến hiển thị sơ đồ xe và giới hạn ghế theo
  const dimensions=await page.locator("html").evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
 });
+
+test("Du lịch nhiều điểm, khứ hồi và xe chiều về chỉ là bản nháp",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/");
+ await page.getByRole("navigation",{name:"Điều hướng chính"}).getByRole("button",{name:"Đăng chuyến",exact:true}).click();
+ await page.getByLabel("Dịch vụ").selectOption("tourism");
+ await page.getByLabel("Địa danh đi").fill("Hà Nội");
+ await page.getByLabel("Địa danh đến").fill("Huế");
+ await page.getByLabel("Ngày giờ đi").fill("2027-01-01T07:00");
+ await page.getByLabel("Ngày giờ đến").fill("2027-01-01T18:00");
+ await page.getByLabel("Hành trình").selectOption("round");
+ await page.getByLabel("Ngày giờ chiều về").fill("2027-01-02T08:00");
+ await page.getByLabel("Loại xe chiều về").selectOption("limousine");
+ await page.getByLabel("Điểm trung gian (mỗi dòng một địa danh)").fill("Thanh Hóa\nVinh");
+ await page.getByRole("button",{name:"Kiểm tra bản nháp"}).click();
+ await expect(page.getByText("Cấu trúc bản nháp hợp lệ. Chưa đăng chuyến; cần xác thực và kiểm tra xe tại máy chủ.")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Đăng chuyến"})).toBeDisabled();
+});
+test("Giao diện tìm chuyến chuyển đổi đúng ba dịch vụ và không nhận giao dịch",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto("/");
+ for(const [label,expected] of [["Xe ghép","Số hành khách"],["Gửi hàng","Khối lượng (kg)"],["Ghế du lịch","Số hành khách"]]){
+  await page.getByRole("button",{name:new RegExp(label)}).first().click();
+  await expect(page.getByLabel(expected)).toBeVisible();
+ }
+ await expect(page.getByText(/Dịch vụ chưa mở/)).toBeVisible();
+ const dimensions=await page.locator("html").evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
+ expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+});
