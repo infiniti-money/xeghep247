@@ -38,6 +38,17 @@ test("Bản nháp du lịch báo lỗi điểm thứ chín và giữ nội dung"
  await check.click();
  await expect(valid).toBeVisible();
  await expect(stops).not.toHaveAttribute("aria-invalid","true");
+ const origin=page.getByLabel("Địa danh đi");
+ const destination=page.getByLabel("Địa danh đến");
+ await destination.fill("Hà Nội");
+ await check.click();
+ await expect(origin).toHaveAttribute("aria-invalid","true");
+ await expect(destination).toHaveAttribute("aria-invalid","true");
+ await expect(origin).toHaveAccessibleDescription("Nhập hai địa danh công cộng khác nhau (tối đa 120 ký tự).");
+ await destination.fill("Huế");
+ await check.click();
+ await expect(origin).not.toHaveAttribute("aria-invalid","true");
+ await expect(destination).not.toHaveAttribute("aria-invalid","true");
  await expect(page.getByRole("button",{name:"Đăng chuyến",exact:true}).and(page.locator("section button"))).toBeDisabled();
  expect(writes).toEqual([]);
 });
