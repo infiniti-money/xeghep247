@@ -29,7 +29,7 @@ begin
  update seat_reservations set expires_at=now()-interval '1 second' where booking_id=booking;
  if not tourism_roundtrip_available_v1(a,d,2,true) then raise exception 'Không giải phóng giữ ghế hết hạn khi đọc';end if;
  delete from trip_search_publications where trip_id=b;
- if tourism_roundtrip_available_v1(a,d,1,false) then raise exception 'Lộ chuyến chưa công bố';end if;
+ if tourism_roundtrip_available_v1(a,d,1,false) or trip_detail_v1(b) is not null then raise exception 'Lộ chuyến chưa công bố';end if;
 end$$;
 set local role authenticated;
 do $$begin if has_function_privilege(current_user,'public.tourism_roundtrip_available_v1(uuid,date,integer,boolean)','EXECUTE') or has_table_privilege(current_user,'public.trip_public_stops','SELECT') then raise exception 'Quyền không an toàn';end if;end$$;
