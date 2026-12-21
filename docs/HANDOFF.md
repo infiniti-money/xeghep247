@@ -111,3 +111,11 @@
 - Chưa chạy test cục bộ trong môi trường connector; cần CI frontend/backend/database và Browser E2E trên đúng head SHA. Không kết luận PASS, không merge trước khi checks đạt.
 - Không thay đổi API/Auth/RLS/database, không dùng fixture production, không gửi giao dịch và không triển khai.
 - Khôi phục: revert PR nếu E2E hoặc accessibility regression phát hiện lỗi.
+
+
+## P4 — Trạng thái tìm chuyến và responsive (21/12/2026)
+- Nhánh: feat/p4-search-feedback-a11y-responsive-20261221, nền abc6c63b92c69a75dc9c9d09170e4672c2ea22d.
+- Loading được công bố bằng aria-live; lỗi dùng role=alert; kết quả rỗng đã có status riêng.
+- Chuẩn hóa địa danh UI thống nhất Unicode NFKC/NFD, bỏ dấu tiếng Việt và khoảng trắng Unicode; không sửa dữ liệu gốc.
+- Unit tests bao phủ Unicode; E2E Chromium/WebKit sẽ kiểm tra tuyến trùng và tràn ngang 390px sau khi PR P5 hợp nhất.
+- Không thay đổi kết nối production, không hiển thị fixture như kết quả thật, không mở đặt chuyến.
