@@ -8,8 +8,11 @@ test("missing or unsafe configuration never fetches",async()=>{
  assert.equal(await checkApi(url,{fetcher:()=>{throw Error("unexpected fetch")}}),"unconfigured");
 });
 test("health distinguishes database readiness",async()=>{
- for(const database of ["ready","not_configured",undefined])
- assert.equal(await checkApi(base,{fetcher:response({service:"xeghep247-api",status:"ok",ready:database==="ready",database})}),database==="ready"?"ready":"database_unavailable");
+ for(const database of ["ready","not_configured",undefined]) {
+  const ready=database==="ready";
+  assert.equal(await checkApi(base,{fetcher:response({service:"xeghep247-api",status:"ok",ready,database})}),ready?"ready":"unavailable");
+ }
+ assert.equal(await checkApi(base,{fetcher:response({service:"xeghep247-api",status:"ok",ready:true,database:"not_configured"})}),"database_unavailable");
 });
 test("rejects wrong service and HTTP failure",async()=>{
  assert.equal(await checkApi(base,{fetcher:response({status:"ok",ready:true,database:"ready"})}),"unavailable");
