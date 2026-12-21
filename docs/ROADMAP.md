@@ -61,3 +61,6 @@ P4 (2026-12-21): CI frontend của nhánh xác thực đầu vào tìm chuyến 
 - PR #56 chưa có CI được xác minh trên head `ba72f0d4a57e8c0ff32bb0d2d9342e8fd0d98dab`, base cũ và dirty/non-mergeable; chưa merge.
 - Branch protection của main hiện tắt theo metadata GitHub; không tự thay đổi chính sách. Không merge nếu thiếu CI đúng SHA và điều kiện review.
 - Chưa xác minh Cloudflare Pages, Workers, Supabase hosted; không mở giao dịch hoặc phát hành thương mại.
+
+
+P4 (21/12/2026): Nâng trợ năng cho biểu mẫu bản nháp chuyến: liên kết lỗi xác thực của dịch vụ, tuyến, thời gian, sức chứa, loại hành trình, chiều về và điểm trung gian với điều khiển qua aria-invalid/aria-describedby; thông báo kết quả có role=status và aria-atomic. E2E mobile kiểm tra lỗi hai địa danh trùng được công bố cho cả hai trường và tự gỡ trạng thái lỗi sau khi sửa. Đây vẫn là bản nháp trong bộ nhớ, không lưu/gửi dữ liệu hoặc mở đăng chuyến. Chờ CI frontend/backend/database và Browser E2E trên đúng SHA PR.

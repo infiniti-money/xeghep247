@@ -14,3 +14,5 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 
 - [x] PR #34: E2E Chromium 8/8 trên desktop và mobile, đã hợp nhất. Chưa nghiệm thu giao dịch thật.
 - [ ] Bản nháp đăng hàng riêng, khung giờ lấy hàng, kg/m³, loại hàng, kiểm tra tại chỗ và E2E. Không lưu/gửi hoặc tự định giá; chờ CI mới.
+
+- [ ] P4 — biểu mẫu bản nháp chuyến: gắn aria-invalid và aria-describedby cho tất cả nhóm lỗi dịch vụ/tuyến/thời gian/sức chứa/loại hành trình/chiều về/điểm trung gian; vùng kết quả dùng role=status và aria-atomic. E2E mobile kiểm tra lỗi địa danh được trình đọc màn hình liên kết đúng trường và được xóa sau khi sửa. Chờ CI; không gửi dữ liệu hoặc mở đăng chuyến thật.
