@@ -96,3 +96,12 @@ P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả
 - P4.9: 390/768/1440px, Chromium và WebKit; keyboard, aria labels/live regions, focus-visible, reduced-motion và forced-colors; không tràn ngang.
 - P4.10: `next build` tạo static export; route gốc, CSS, JS, font và đường dẫn assets HTTP 200 qua static server; không có `/demo/` công khai.
 - Không coi unit test UI là bằng chứng nghiệp vụ production; chưa release v0.1.0 trước khi backend, RLS, concurrency và pháp lý đạt.
+
+
+## Cập nhật kiểm thử và nghiệm thu P4 — 21/12/2026 (UTC+7)
+- Đã xác minh Browser workflow lần đầu trên SHA `841fc91080cdea4d10849d610ebe435da16b19cd`: static export build thành công; 52 E2E pass, 8 E2E fail. Lỗi là dữ liệu ghế trong test không phù hợp loại xe 7 chỗ và test chọn nhầm nút điều hướng thay vì nút đăng chuyến trong panel. Không phải lỗi cài Chromium/WebKit.
+- Đã sửa test: cấu hình xe 16 chỗ/16 ghế cho ca 8 điểm dừng; scope nút đăng chuyến trong panel đăng chuyến. Kết quả rerun phải xác nhận trên SHA mới.
+- P4.2 UI: bổ sung trạng thái chưa chọn chặng, đang tải, không có DTO tồn ghế và DTO có danh sách rỗng; sơ đồ chỉ hiển thị khi dữ liệu đúng chuyến/chặng đã được decode. Không giữ chỗ.
+- P4.5 UI: bổ sung khu vực quản lý phương tiện và 4 loại hồ sơ (đăng ký xe, bảo hiểm, đăng kiểm, giấy phép lái xe), hiển thị rỗng và khóa upload/chỉnh sửa khi chưa có API. Chưa có vai trò nhà xe riêng trong mô hình tài khoản hiện tại.
+- P4.10: E2E static export kiểm tra HTTP 200, MIME CSS/JavaScript và nội dung asset không rỗng; cần Browser CI xác nhận.
+- Chỉ chuyển sang tích hợp API sau khi tất cả E2E Chromium/WebKit và frontend/backend/database CI đạt trên cùng head SHA, diff được rà soát và UI checklist được đóng. Chưa merge/deploy/release.
