@@ -40,3 +40,6 @@ P2: Bổ sung RPC giữ/hủy bằng ID cặp, kiểm tra khách sở hữu cả
 
 
 P4 (2026-12-21): Bổ sung thao tác đổi nhanh điểm đi/điểm đến ngay trong form tìm chuyến, giữ nguyên nội dung hai trường và hủy kết quả tìm kiếm đang chạy để tránh hiển thị phản hồi của tuyến cũ. Kiểm thử E2E mobile 390px và trạng thái không tràn ngang. Đây chỉ là cải thiện UX; không thay thế API tìm chuyến thật, API vẫn đóng an toàn khi thiếu Supabase/RPC.
+
+
+P4 (2026-12-21, nhánh fix/p4-search-timeout-guard-main-20261221): Siết hợp đồng phản hồi tìm chuyến: chỉ chấp nhận media type application/json chính xác (cho phép tham số charset), từ chối JSONP/JSON-seq/biến thể giả; phân loại timeout ở bước nhận HTTP và đọc JSON thành lỗi kết nối, không biến phản hồi đến muộn thành 503 hoặc dữ liệu hợp lệ. Bổ sung ba ca hồi quy. Chờ CI trên SHA PR; không thay đổi API production, không bật giao dịch.
