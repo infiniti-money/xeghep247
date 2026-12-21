@@ -30,6 +30,8 @@ begin
  if j->'trips'->0->'returnTrip'->>'id'<>'20000000-0000-0000-0000-000000000202' then raise exception 'Thiếu xe chiều về';end if;
  if j->'trips'->0->'stops'->1->>'name'<>'Điểm ngắm cảnh' then raise exception 'Thiếu điểm tham quan công khai';end if;
  if (j->'trips'->0->>'vehicleType')<>'limousine' then raise exception 'Thiếu loại xe';end if;
+ if jsonb_array_length(search_tourism_roundtrip_v1('A','B',d,r,1,true)->'trips')<>0 then raise exception 'Bao xe thiếu khách vẫn được nhận';end if;
+ if jsonb_array_length(search_tourism_roundtrip_v1('A','B',d,r,2,true)->'trips')<>1 then raise exception 'Bao xe đủ ghế bị từ chối';end if;
  if jsonb_array_length(search_tourism_roundtrip_v1('B','A',d,r,2,false)->'trips')<>0 then raise exception 'Sai chiều tuyến';end if;
  delete from trip_search_publications where trip_id='20000000-0000-0000-0000-000000000202';
  if jsonb_array_length(search_tourism_roundtrip_v1('A','B',d,r,1,false)->'trips')<>0 then raise exception 'Lộ chuyến chiều về chưa công khai';end if;
