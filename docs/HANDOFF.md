@@ -80,3 +80,10 @@
 - Kiểm thử hồi quy: đầu vào sai không được gọi mạng; ca hợp lệ tiếp tục tới adapter để nhận trạng thái API.
 - Giới hạn: kiểm tra phía client chỉ cải thiện UX; Worker/database phải xác thực độc lập. Không bật API production, không dùng fixture làm dữ liệu thật, không mở giao dịch.
 - CI sẽ được đánh giá trên đúng SHA PR; chưa có kết quả trước khi workflow hoàn tất.
+
+
+## Sửa lỗi CI P4 — biểu thức chính quy bị escape kép (21/12/2026, UTC+7)
+- CI frontend trên SHA `0a657d42b2a6148cedfe591a9f953de057b8f71e` thất bại: 13/62 kiểm thử; nguyên nhân xác minh từ log là regex ngày/giờ, Unicode và khoảng trắng chứa hai dấu gạch chéo ngược nên mọi truy vấn hợp lệ bị trả `invalid`.
+- Đã sửa trực tiếp trên nhánh `fix/p4-search-input-contract-20261221`: commit `2f0be731fad294ea97c0d27db4e7950cfa8ec997`, thu gọn escape về regex JavaScript đúng.
+- Đã giữ nguyên các giới hạn validation; chưa kết luận CI đạt. Chờ workflow chạy lại trên SHA mới, kiểm tra đủ frontend/backend/database/browser trước khi cân nhắc merge.
+- Không thay đổi API, dữ liệu production, secrets hoặc trạng thái triển khai.
