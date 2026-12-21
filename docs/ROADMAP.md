@@ -70,3 +70,10 @@ P5 (21/12/2026): Chạy bộ E2E trên Chromium desktop/mobile và WebKit deskto
 
 
 P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả rỗng có status riêng; chuẩn hóa địa danh Unicode NFKC/NFD, dấu và khoảng trắng; unit test Unicode và E2E tuyến trùng/viewport 390px trên Chromium + WebKit. Kết quả API chỉ hiển thị khi DTO v1 hợp lệ; không dùng fixture thay dữ liệu thật.
+
+
+## P4 — Hoàn thiện UI trước tích hợp API (21/12/2026)
+- [ ] Bản nháp đăng chuyến hiển thị sơ đồ ghế tham khảo theo bốn nhóm phương tiện: ô tô 4 chỗ, xe 7 chỗ, xe 16 chỗ và limousine 9 chỗ; số ghế khai thác không vượt sức chứa cấu hình.
+- [ ] Kiểm thử model cho từng sơ đồ, giới hạn sức chứa và dữ liệu loại xe không hợp lệ; E2E mobile 390px xác minh đổi loại xe, cập nhật số ghế, lỗi vượt sức chứa và không tràn ngang.
+- [ ] Giữ sơ đồ là minh họa UI, không phải dữ liệu xe/tồn ghế. Không gọi API, không lưu bản nháp, không đăng chuyến và không mở giao dịch.
+- [ ] Tiếp tục hoàn thiện màn hình lịch trình nhiều điểm, dashboard vai trò, chi tiết chuyến và sơ đồ ghế thực tế chỉ sau khi UI/contract độc lập đạt kiểm thử.
