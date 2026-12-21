@@ -75,8 +75,8 @@ test("Worker mặc định nối read provider khi env đã cấu hình",async()
  };
  try{
   const worker=createWorker();
-  const env={...env,ALLOWED_ORIGINS:""};
-  const trip=await worker.fetch(new Request("https://api.example/trips/detail?id="+id),env);
+  const config={...env,ALLOWED_ORIGINS:""};
+  const trip=await worker.fetch(new Request("https://api.example/trips/detail?id="+id),config);
   assert.deepEqual(await trip.json(),detail);
   const seats=await worker.fetch(new Request("https://api.example/trips/seats?id="+id+"&from=0&to=2"),env);
   assert.deepEqual(await seats.json(),{version:1,id,from:0,to:2,seats:[{code:"A1",row:1,column:1,available:true}]});
