@@ -28,3 +28,18 @@ test('new constraints fail closed at HTTP boundary',async()=>{
  for(const p of [{service:'cargo'},{service:'tourism',returnDate:'2026-11-30'}])
   assert.equal((await worker.fetch(new Request(url(p)))).status,400);
 });
+
+test('API tìm chuyến từ chối tham số lặp, tham số lạ và địa danh trùng sau chuẩn hóa Unicode',()=>{
+ const duplicate=new URL('https://api.example/trips/search?service=passenger&origin=Hà+Nội&destination=Huế&date=2026-12-01&quantity=2&quantity=3');
+ const unknown=url({debug:'true'});
+ const same=url({origin:'Đà Nẵng',destination:'da   nang'});
+ assert.equal(parseSearch(duplicate),null);
+ assert.equal(parseSearch(unknown),null);
+ assert.equal(parseSearch(same),null);
+});
+test('API tìm chuyến đồng bộ giới hạn sức chứa với giao diện',()=>{
+ for(const quantity of ['17','100','0.5']) assert.equal(parseSearch(url({quantity})),null);
+ for(const quantity of ['10000.01','10001']) assert.equal(parseSearch(url({service:'cargo',volume:'1',quantity})),null);
+ assert.equal(parseSearch(url({service:'cargo',volume:'0.01',quantity:'10000'})).quantity,10000);
+ assert.equal(parseSearch(url({service:'tourism',quantity:'16'})).quantity,16);
+});
