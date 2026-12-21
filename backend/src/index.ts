@@ -7,6 +7,7 @@ import {decodeDetail,decodeSeats} from './trip-detail.mjs';
 type DetailProvider={detail(id:string):Promise<unknown>;seats(id:string,from:number,to:number):Promise<unknown>};
 import {handleCommand} from './command-handler.ts';
 import type {CommandProvider} from './command-handler.ts';
+import {createSupabaseCommandProvider} from './supabase-command.ts';
 import {decodeDashboard} from './dashboard.mjs';
 import type {Role} from './auth.ts';
 // Provider phải giới hạn dữ liệu theo actorId và quyền ở database, không lấy ID từ URL.
