@@ -45,3 +45,13 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 - [ ] P4.9: CI Chromium/WebKit phải pass trên cùng SHA; responsive 390/1280/1440, keyboard, forced-colors, reduced-motion và trợ năng cần review đầy đủ.
 - [ ] P4.10: static export build đã pass; HTTP 200 + MIME + body CSS/JS được bổ sung vào E2E, chờ Browser CI.
 - [ ] UI gate chỉ đóng khi P4.9/P4.10 pass và có rà soát diff. Vai trò nhà xe riêng chưa được mô hình hóa; hiện dashboard tài xế bao gồm quản lý xe.
+
+
+
+## Kết quả kiểm thử P4.1–P4.10 — 21/12/2026
+- [x] P4.9: Browser CI pass trên Chromium/WebKit desktop/mobile; responsive 390/768/1440px; keyboard/focus-visible, reduced-motion và forced-colors. 72/72 E2E pass trên head `302dcef053a76c990bcbee38740c68035c32fcea`.
+- [x] P4.10: static export build pass; HTTP 200 cho root, CSS và JS; xác minh MIME và body assets không rỗng.
+- [x] P4.5–P4.8: bổ sung dashboard preview có thể chuyển vai trò hành khách/chủ hàng/tài xế-nhà xe/quản trị; dữ liệu rỗng, không cấp quyền, mọi thao tác ghi bị khóa. Nhà xe chưa là role Auth riêng.
+- [x] P4.2: danh sách ghế rỗng hợp lệ được giữ rỗng; sai trip/from/to bị từ chối; không giữ chỗ.
+- UI gate tự động P4.1–P4.10 đóng ở phạm vi giao diện và static export.
+- Giới hạn còn lại: kiểm thử screen reader thủ công/WCAG đầy đủ, Safari trên thiết bị iOS thật, dữ liệu API production, Auth/RLS, quyền và quy trình tài liệu private chưa được nghiệm thu. Không coi UI pass là production release.
