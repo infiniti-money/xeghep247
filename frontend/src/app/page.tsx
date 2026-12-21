@@ -22,7 +22,8 @@ export default function Home(){
  const [loading,setLoading]=useState(false);
  const [results,setResults]=useState<SearchTrip[]|null>(null);
  const [selectedTrip,setSelectedTrip]=useState<SearchTrip|null>(null);
- const pending=useRef<AbortController|null>(null);\n const routeDraft=useRef({origin:"",destination:""});
+ const pending=useRef<AbortController|null>(null);
+ const routeDraft=useRef({origin:"",destination:""});
  useEffect(()=>()=>pending.current?.abort(),[]);
  const [apiStatus,setApiStatus]=useState("checking");
  useEffect(()=>{let active=true;checkApi(process.env.NEXT_PUBLIC_API_URL).then(status=>{if(active)setApiStatus(status)});return()=>{active=false}},[]);
