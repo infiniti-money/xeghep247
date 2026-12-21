@@ -95,3 +95,10 @@
 - Tài liệu cập nhật: `docs/ROADMAP.md`, `docs/UI-ROADMAP.md`, `docs/HANDOFF.md`.
 - Chưa chạy test cục bộ trong môi trường này; CI PR cần xác minh frontend/backend/database và browser trên đúng head SHA. Không merge trước khi có kết quả thực và điều kiện GitHub cho phép.
 - Không thay đổi API, auth, dữ liệu production, secrets, cấu hình triển khai hoặc khả năng gửi giao dịch. Khôi phục bằng revert PR riêng nếu phát hiện hồi quy.
+
+
+## Sửa hồi quy CI P4 — 21/12/2026 (UTC+7)
+- PR #60, head trước sửa `103fc25a35484ad49929f048870cf45aae2bbc6e`: CI frontend thất bại 1/64 test do `production-safety.test.mjs` còn dò chuỗi thông báo trực tiếp trong `page.tsx` sau khi thông báo đã được tách sang module `search-status.mjs`.
+- Log job frontend xác nhận backend và database thành công, Browser E2E thành công; lỗi duy nhất được xác định là assertion cũ trong kiểm thử an toàn UI.
+- Đã sửa kiểm thử để xác minh UI gọi `searchStatusMessage` và kiểm tra thông báo qua module dùng chung, giữ nguyên các kiểm tra fail-closed và không gửi giao dịch.
+- Commit sửa: `f205af90e7c0ab8d856a0453d791888b2ce0078e`. Chờ CI mới chạy trên head SHA mới; chưa merge.
