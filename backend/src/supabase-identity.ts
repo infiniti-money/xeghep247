@@ -28,12 +28,12 @@ export function createSupabaseIdentityProvider(env:SupabaseIdentityEnv,fetcher:t
    if(!body||typeof body!=='object'||typeof (body as {id?:unknown}).id!=='string'||!uuid.test((body as {id:string}).id))return null;
    return {id:(body as {id:string}).id};
   },
-  async profile(id) {
-   if(!uuid.test(id))return null;
+  async profile(id,token) {
+   if(!uuid.test(id)||typeof token!=='string'||token.length<20||token.length>8192)return null;
    const url=new URL('/rest/v1/users',base);
    url.searchParams.set('select','id,full_name,role,is_verified');
    url.searchParams.set('id','eq.'+id);
-   const response=await request(url,key);
+   const response=await request(url,token);
    if(response.status!==200||!response.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new Error('supabase_profile_unavailable');
    const body:unknown=await response.json();
    if(!Array.isArray(body)||body.length!==1)return null;
