@@ -118,3 +118,10 @@ P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả
 - P4.2: UI có chọn chặng, loading/empty, decode theo trip/from/to; unit test chặn sai chuyến/sai chặng và danh sách ghế rỗng. Chưa có dữ liệu ghế thật hoặc giữ chỗ.
 - UI gate P4.1–P4.10 đạt ở phạm vi UI/static export tự động. Chưa nghiệm thu thủ công screen reader, Safari trên thiết bị iOS thật, nghiệp vụ production, API/Auth/RLS, tài liệu private hoặc quyền nhà xe.
 - Chưa tích hợp API, chưa merge PR #76, chưa deploy, chưa phát hành. Chỉ bắt đầu API sau khi review diff và xác định role nhà xe/quyền giấy tờ.
+
+
+
+## Xác nhận cuối sau rà soát WebKit — 21/12/2026
+- Một lượt kiểm tra lại sau cập nhật tài liệu phát hiện race trong đổi điểm đi/đến trên WebKit desktop: event đổi chiều đọc state cũ nếu thao tác nhập sát nhau.
+- Đã đồng bộ ref tuyến ngay trong onChange, dùng ref hiện tại khi đổi chiều và gia cố E2E chờ hai trường cập nhật trước thao tác.
+- Head xác nhận sau sửa: 711c8ed1a52d066faa87e782b501f68d4db30874; CI frontend/backend/database pass (run 50841794900); Browser CI pass (run 50841794658), 72/72 E2E.
