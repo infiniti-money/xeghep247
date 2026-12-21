@@ -32,6 +32,6 @@ begin
  if tourism_roundtrip_available_v1(a,d,1,false) or trip_detail_v1(b) is not null then raise exception 'Lộ chuyến chưa công bố';end if;
 end$$;
 set local role authenticated;
-do $$begin if has_function_privilege(current_user,'public.tourism_roundtrip_available_v1(uuid,date,integer,boolean)','EXECUTE') or has_table_privilege(current_user,'public.trip_public_stops','SELECT') then raise exception 'Quyền không an toàn';end if;end$$;
+do $$begin if has_function_privilege(current_user,'public.tourism_roundtrip_available_v1(uuid,date,integer,boolean)','EXECUTE') or has_function_privilege(current_user,'public.trip_detail_v1(uuid)','EXECUTE') or has_function_privilege(current_user,'public.available_trip_seats_v1(uuid,integer,integer)','EXECUTE') or has_table_privilege(current_user,'public.trip_public_stops','SELECT') then raise exception 'Quyền không an toàn';end if;end$$;
 reset role;
 rollback;
