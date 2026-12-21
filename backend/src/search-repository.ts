@@ -58,7 +58,7 @@ export async function lookupTrips(query:Search,env:SearchEnv,fetcher:typeof fetc
    :{p_service:query.service,p_origin:query.origin,p_destination:query.destination,p_date:query.date,p_quantity:query.quantity,p_volume:query.volume??null};
   const res=await fetcher(target,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:controller.signal,redirect:'error',cache:'no-store'});
   if(res.status!==200||!res.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return null;
-  const data=await res.json();if(controller.signal.aborted)return null;
+  const data=await res.json();
   return decodeSearchResults(data,query.service,query.returnDate!==undefined);
  }catch{return null;}finally{clearTimeout(timer);}
 }
