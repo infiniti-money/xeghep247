@@ -99,3 +99,15 @@
 - Kiểm tra branch metadata cho thấy `main` hiện không bật branch protection và required checks đang tắt. Không thay đổi cấu hình bảo vệ; quy trình dự án vẫn chỉ cho merge khi CI đúng SHA và các điều kiện review/merge hợp lệ.
 - URL Cloudflare Pages/Workers và Supabase production chưa được xác minh; không triển khai hoặc mở giao dịch. Không phát hành v0.1.0.
 - Hướng xử lý: cập nhật/rebase PR #54 và #56 trên main mới bằng nhánh an toàn, chạy lại CI; ưu tiên tiếp theo là P4 API thật chỉ sau khi có cấu hình Supabase/Worker, auth và RPC được nghiệm thu.
+
+
+## Bàn giao P4 — Trợ năng lỗi biểu mẫu bản nháp chuyến (21/12/2026, UTC+7)
+- Main nền đã xác minh: 7db79bae6ce63d65760266bbba0431ace1ee9553.
+- Nhánh: feat/p4-trip-draft-field-accessibility-20261221.
+- Đã cập nhật frontend/src/app/trip-draft-form.tsx: ánh xạ lỗi theo nhóm trường qua aria-invalid và aria-describedby; vùng kết quả xác thực dùng role=status, aria-live=polite, aria-atomic=true.
+- Đã cập nhật frontend/e2e/trip-draft-stops.spec.ts: bổ sung kiểm tra mobile 390px khi điểm đi/đến trùng, cả hai trường nhận mô tả lỗi truy cập được và trạng thái lỗi được gỡ sau khi sửa. Giữ kiểm tra giới hạn 8 điểm trung gian và chặn mọi yêu cầu ghi.
+- Đã cập nhật docs/UI-ROADMAP.md và docs/ROADMAP.md với tiêu chí nghiệm thu.
+- Các commit trên nhánh: 11341cd2e377a4981bd4aa99e7f5fda7042497c5 (component), 65d31afc49b5ae90080877a79ab59ae2d894c5f5 (E2E), tiếp theo là các commit tài liệu.
+- Chưa chạy test cục bộ trong môi trường connector; cần CI frontend/backend/database và Browser E2E trên đúng head SHA. Không kết luận PASS, không merge trước khi checks đạt.
+- Không thay đổi API/Auth/RLS/database, không dùng fixture production, không gửi giao dịch và không triển khai.
+- Khôi phục: revert PR nếu E2E hoặc accessibility regression phát hiện lỗi.
