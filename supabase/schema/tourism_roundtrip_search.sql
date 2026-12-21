@@ -23,6 +23,7 @@ returns jsonb language sql stable security invoker set search_path=pg_catalog,pu
  join public.trips a on a.id=i.trip_id join public.trips b on b.id=i.return_trip_id
  join public.trip_search_publications pa on pa.trip_id=a.id join public.trip_search_publications pb on pb.trip_id=b.id
  join public.search_places oa on oa.id=pa.origin_place_id join public.search_places da on da.id=pa.destination_place_id
+ join public.search_places ob on ob.id=pb.origin_place_id join public.search_places db on db.id=pb.destination_place_id
  join public.vehicles va on va.id=a.vehicle_id join public.vehicles vb on vb.id=b.vehicle_id
  join public.users ua on ua.id=a.driver_id join public.users ub on ub.id=b.driver_id
  cross join lateral (select min(stop_index) lo,max(stop_index) hi from public.trip_stops where trip_id=a.id) sa
