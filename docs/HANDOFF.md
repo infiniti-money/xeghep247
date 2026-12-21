@@ -161,3 +161,11 @@
 - Phạm vi P4.2: chi tiết chuyến và chọn ghế theo đoạn tiếp tục chỉ dùng DTO API đã xác minh; không có dữ liệu thì hiển thị chưa sẵn sàng, không tạo ghế giả.
 - P4.9/P4.10: cần CI Chromium/WebKit và static export/HTTP smoke trên head mới; chưa tuyên bố nghiệm thu.
 - Không tích hợp API, không dùng dữ liệu fixture làm production, không mở giao dịch hoặc deploy.
+
+
+## Bổ sung P4.1–P4.10 — 21/12/2026 (UTC+7)
+- Sửa lỗi CI đã xác minh: TypeScript không suy luận kiểu `rows.map` của `vehicle-layout.mjs`; bổ sung `vehicle-layout.d.mts` để mô tả kiểu ghế/row và loại xe.
+- Bản nháp du lịch bổ sung loại xe chiều về riêng khi chọn khứ hồi; validation từ chối loại xe chiều về không hợp lệ.
+- Dashboard theo vai trò bổ sung các khu vực hành khách, chủ hàng, tài xế/nhà xe và admin. Các thẻ danh sách/giấy tờ/lịch sử chỉ thể hiện trạng thái chưa có API và khóa thao tác; không sinh dữ liệu.
+- E2E bổ sung kiểm tra luồng du lịch nhiều điểm/khứ hồi/xe chiều về, chuyển đổi 3 dịch vụ và responsive desktop/mobile. Cần xác minh CI sau các commit mới.
+- P4.2 vẫn dùng dữ liệu lịch trình/tồn ghế do API trả về; khi thiếu dữ liệu chi tiết thì không hiển thị ghế mẫu. Không tích hợp API trong lượt này.
