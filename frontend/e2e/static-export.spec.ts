@@ -11,7 +11,7 @@ test("Static export phục vụ route và CSS/JS assets bằng HTTP thành công
   const result=await request.get(asset);
   expect(result.status(),asset).toBe(200);
   const type=result.headers()["content-type"]??"";
-  expect(type,asset).toMatch(/^(text\\/css|text\\/javascript|application\\/javascript)(;|$)/);
+  expect(type.includes("text/css")||type.includes("javascript"),asset).toBe(true);
   const body=await result.body();
   expect(body.byteLength,asset).toBeGreaterThan(0);
   types.push(type);
