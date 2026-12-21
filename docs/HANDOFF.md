@@ -135,3 +135,10 @@
 - Chỉ chấp nhận Content-Type application/json chính xác, có thể kèm charset; từ chối JSONP.
 - Bổ sung unit tests cho JWT bị thu hồi, RLS 403 và Content-Type giả.
 - Không nới RLS, không thêm quyền, không chạy migration hosted, không bật production.
+
+
+## P2 — Kiểm thử đồng thời xác nhận ghép hàng (21/12/2026)
+- Nhánh: test/p2-cargo-concurrent-main-20261221; tạo trực tiếp từ main sau khi PR #72 Auth/RLS được hợp nhất.
+- Hai phiên PostgreSQL độc lập cùng xác nhận hai đơn 70 kg / 1,5 m³ trên chuyến có tải 100 kg / 2 m³.
+- Kỳ vọng đúng một giao dịch thành công; tồn tải còn 30 kg / 0,5 m³, một đơn matched và một event cargo_matched.
+- Gắn script vào CI database; chỉ kiểm thử, không thay đổi nghiệp vụ hoặc dữ liệu production.
