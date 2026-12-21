@@ -22,7 +22,7 @@ export default function TripDraftForm(){
  <label>Địa danh đến<input maxLength={120} required value={draft.destination} onChange={e=>change("destination",e.target.value)} {...fieldProps("route")}/></label>
  <label>Ngày giờ đi<input required type="datetime-local" value={draft.departure} onChange={e=>change("departure",e.target.value)} {...fieldProps("time")}/></label>
  <label>Ngày giờ đến<input required type="datetime-local" value={draft.arrival} onChange={e=>change("arrival",e.target.value)} {...fieldProps("time")}/></label>
- {draft.service==="cargo"?<><label>Tải trọng (kg)<input type="number" min="0.01" max="100000" step="0.01" value={draft.weight} onChange={e=>change("weight",e.target.value)} {...fieldProps("capacity")}/></label><label>Thể tích (m³)<input type="number" min="0.01" max="1000" step="0.01" value={draft.volume} onChange={e=>change("volume",e.target.value)} {...fieldProps("capacity")}/></>:<>
+ {draft.service==="cargo"?(<><label>Tải trọng (kg)<input type="number" min="0.01" max="100000" step="0.01" value={draft.weight} onChange={e=>change("weight",e.target.value)} {...fieldProps("capacity")}/></label><label>Thể tích (m³)<input type="number" min="0.01" max="1000" step="0.01" value={draft.volume} onChange={e=>change("volume",e.target.value)} {...fieldProps("capacity")}/></>:<>
  <label>Loại xe<select aria-label="Loại xe" value={draft.vehicleType} onChange={e=>{const type=e.target.value as TripDraft["vehicleType"];change("vehicleType",type);change("seats",String(vehicleLayoutFor(type,0)?.capacity??""));}} {...fieldProps("capacity")}>{vehicleOptions.map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label>
  <label>Số ghế khai thác<input type="number" min="1" max={layout?.capacity??100} step="1" value={draft.seats} onChange={e=>change("seats",e.target.value)} {...fieldProps("capacity")}/></label>
  <section className="full vehicle-preview" aria-label="Sơ đồ ghế tham khảo">
@@ -33,7 +33,7 @@ export default function TripDraftForm(){
   </div>
   <p className="muted">Sơ đồ minh họa theo loại xe. Vị trí, số ghế và điều kiện khai thác thực tế phải được nhà xe xác minh; đây không phải dữ liệu xe hoặc tồn ghế.</p>
  </section>
- </>}
+ </>)}
  {draft.service==="tourism"&&<><label>Hành trình<select aria-label="Hành trình" value={draft.kind} onChange={e=>change("kind",e.target.value as TripDraft["kind"])} {...fieldProps("kind")}><option value="one">Một chiều</option><option value="round">Khứ hồi</option><option value="charter">Bao xe</option></select></label>
  {draft.kind==="round"&&<label>Ngày giờ chiều về<input type="datetime-local" value={draft.returnDeparture} onChange={e=>change("returnDeparture",e.target.value)} {...fieldProps("returnDeparture")}/></label>}
  <label className="full">Điểm trung gian (mỗi dòng một địa danh)<textarea className="block w-full rounded-xl border border-gray-300 p-3 mt-2" rows={4} maxLength={968} value={draft.stops} onChange={e=>change("stops",e.target.value)} {...fieldProps("stops")}/></label></>}
