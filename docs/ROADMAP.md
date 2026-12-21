@@ -40,3 +40,6 @@ P2: Bổ sung RPC giữ/hủy bằng ID cặp, kiểm tra khách sở hữu cả
 
 
 P4 (2026-12-21): Bổ sung thao tác đổi nhanh điểm đi/điểm đến ngay trong form tìm chuyến, giữ nguyên nội dung hai trường và hủy kết quả tìm kiếm đang chạy để tránh hiển thị phản hồi của tuyến cũ. Kiểm thử E2E mobile 390px và trạng thái không tràn ngang. Đây chỉ là cải thiện UX; không thay thế API tìm chuyến thật, API vẫn đóng an toàn khi thiếu Supabase/RPC.
+
+
+P4 (2026-12-21): Chuẩn hóa địa danh khi so sánh điểm đi/đến trên form tìm chuyến bằng Unicode NFKC/NFD, bỏ dấu tiếng Việt, chuẩn hóa khoảng trắng Unicode và không phân biệt hoa thường. Giữ nguyên chuỗi người dùng nhập; bổ sung kiểm thử hồi quy. Không thay đổi hợp đồng API, không tạo giao dịch và không coi dữ liệu mẫu là dữ liệu thật. Chờ CI đúng SHA của PR.
