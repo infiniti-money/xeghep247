@@ -35,3 +35,16 @@ test('lỗi mạng được đẩy lên authenticate để trả 503, không gi�
  const provider=createSupabaseIdentityProvider(env,async()=>{throw Error('network')});
  await assert.rejects(provider.verify('header.payload.signature-long-enough'));
 });
+
+test('token bị thu hồi sau bước xác minh trả về không có hồ sơ',async()=>{
+ const provider=createSupabaseIdentityProvider(env,async()=>new Response(JSON.stringify({message:'revoked'}),{status:401,headers:{'content-type':'application/json'}}));
+ assert.equal(await provider.profile(id,'header.payload.signature-long-enough'),null);
+});
+test('403 từ RLS không được biến thành lỗi máy chủ hoặc actor',async()=>{
+ const provider=createSupabaseIdentityProvider(env,async()=>new Response(null,{status:403}));
+ assert.equal(await provider.profile(id,'header.payload.signature-long-enough'),null);
+});
+test('content type giả mạo không được parse thành hồ sơ',async()=>{
+ const provider=createSupabaseIdentityProvider(env,async()=>new Response('[{"id":"00000000-0000-0000-0000-000000000001","full_name":"A","role":"admin","is_verified":true}]',{status:200,headers:{'content-type':'application/jsonp'}}));
+ await assert.rejects(provider.profile(id,'header.payload.signature-long-enough'));
+});
