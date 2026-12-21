@@ -53,3 +53,5 @@ P4 (2026-12-21): Bổ sung kiểm tra đầu vào tìm chuyến trước khi g�
 
 
 P4 (2026-12-21): CI frontend của nhánh xác thực đầu vào tìm chuyến phát hiện regex ngày/giờ và chuẩn hóa Unicode bị escape kép, khiến truy vấn hợp lệ bị từ chối. Đã sửa regex trên nhánh PR; kiểm thử CI phải chạy lại trên SHA mới. Không merge khi chưa có đủ frontend/backend/database/browser PASS.
+
+P4 (2026-12-21): Tách ánh xạ trạng thái tìm chuyến thành module dùng chung; mọi mã trạng thái hiện có có thông báo tiếng Việt, trạng thái hủy không gây thông báo thừa và mã trạng thái chưa biết có thông báo dự phòng. Bổ sung unit test cho trạng thái chuẩn, hủy, sai kiểu và trạng thái tương lai. Không thay đổi hợp đồng API, không bật giao dịch. Chờ CI frontend/backend/database và kiểm thử trình duyệt trên đúng SHA PR.
