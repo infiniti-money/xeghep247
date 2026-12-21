@@ -102,3 +102,12 @@
 - Log job frontend xác nhận backend và database thành công, Browser E2E thành công; lỗi duy nhất được xác định là assertion cũ trong kiểm thử an toàn UI.
 - Đã sửa kiểm thử để xác minh UI gọi `searchStatusMessage` và kiểm tra thông báo qua module dùng chung, giữ nguyên các kiểm tra fail-closed và không gửi giao dịch.
 - Commit sửa: `f205af90e7c0ab8d856a0453d791888b2ce0078e`. Chờ CI mới chạy trên head SHA mới; chưa merge.
+
+
+## Sửa hồi quy CI P4 — PR #60 (21/12/2026, UTC+7)
+- Main nền: `8b726b1a67e75061fe4a452d008e0d5f70380125`; nhánh `feat/p4-search-status-accessibility-20261221`.
+- CI run `50805922576` thất bại duy nhất ở frontend test `public UI fails closed before backend integration`: assertion mong chuỗi thông báo cũ `chưa thể xác minh dữ liệu chuyến từ máy chủ`, trong khi module trả câu chữ mới `Máy chủ trả về dữ liệu chưa đúng định dạng; chưa thể xác minh chuyến.` Backend và database thành công; Browser E2E run `50805922553` thành công.
+- Đã sửa test chuyển sang kiểm tra câu chữ hiện hành và dùng `includes` cho các assertion cấu trúc; không thay đổi logic runtime.
+- Các commit sửa test: `be976921a166879791a197598021d5f000fbf127`, sau đó chuẩn hóa assertion tại `aa28dfb54cc21e93d23472cbef27e560c7151a0b`.
+- Head PR hiện tại: `aa28dfb54cc21e93d23472cbef27e560c7151a0b`. Chưa có workflow run được GitHub trả về cho SHA này tại thời điểm ghi nhận; không kết luận PASS.
+- Tiếp theo: chờ CI frontend/backend/database và Browser E2E trên đúng SHA; chỉ cân nhắc merge khi checks đạt và GitHub xác nhận mergeable.
