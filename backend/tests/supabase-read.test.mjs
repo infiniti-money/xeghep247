@@ -69,7 +69,7 @@ test("Worker mặc định nối read provider khi env đã cấu hình",async()
   if(target.endsWith("/rest/v1/rpc/trip_detail_v1"))return Response.json(detail);
   if(target.endsWith("/rest/v1/rpc/available_trip_seats_v1"))return Response.json([{seat_code:"A1",row_number:1,column_number:1,available:true}]);
   if(target.endsWith("/auth/v1/user"))return Response.json({id});
-  if(target.endsWith("/rest/v1/users"))return Response.json([{id,full_name:"Tài xế",role:"driver",is_verified:true}]);
+  if(target.includes("/rest/v1/users?"))return Response.json([{id,full_name:"Tài xế",role:"driver",is_verified:true}]);
   if(target.endsWith("/rest/v1/rpc/dashboard_summary_v1"))return Response.json({version:1,role:"driver",metrics:{openTrips:0,activeTrips:0,pendingDocuments:0}});
   return new Response(null,{status:404});
  };
