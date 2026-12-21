@@ -47,7 +47,7 @@ export default function Home(){
  <label>{mode==="cargo"?"Khối lượng (kg)":"Số hành khách"}<input required type="number" min={mode==="cargo"?0.1:1} max={mode==="cargo"?10000:16} step={mode==="cargo"?0.1:1} value={quantity} onChange={e=>{setQuantity(e.target.value);reset()}}/></label>
  {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" max="100000" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
  {mode==="tourism"&&<label>Hành trình<select value={round?"round":"one"} onChange={e=>{setRound(e.target.value==="round");reset()}}><option value="one">Một chiều</option><option value="round">Khứ hồi</option></select></label>}
- {mode==="tourism"&&round&&<label>Ngày về<input type="date" required min={date} value={returnDate} onChange={e=>{setReturnDate(e.target.value);reset()}}/></label>}
+ {mode==="tourism"&&round&&<><label>Ngày về<input type="date" required min={date} value={returnDate} onChange={e=>{setReturnDate(e.target.value);reset()}}/></label><label className="inline-flex items-center gap-2"><input type="checkbox" checked={charter} onChange={e=>{setCharter(e.target.checked);reset()}}/> Bao xe riêng (đặt toàn bộ ghế)</label></>}
  <button className="primary full" type="submit" disabled={loading} aria-busy={loading}>{loading?"Đang tìm chuyến…":"⌕ Tìm chuyến"}</button></form>{loading&&<p id="search-loading" className="notice" role="status" aria-live="polite" aria-atomic="true">Đang tìm chuyến phù hợp, vui lòng chờ…</p>}
  </section>
  {results!==null&&<section className="panel" aria-labelledby="result-title"><h2 id="result-title">Kết quả tìm chuyến</h2><p role="status">{results.length===0?"Không tìm thấy chuyến phù hợp.":`Tìm thấy ${results.length} chuyến phù hợp.`}</p>
