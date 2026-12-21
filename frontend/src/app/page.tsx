@@ -16,7 +16,7 @@ const modes:{id:Mode;title:string;desc:string;icon:string}[]=[{id:"passenger",ti
 const nav:{id:View;label:string;icon:string}[]=[{id:"home",label:"Trang chủ",icon:"⌂"},{id:"activity",label:"Chuyến của tôi",icon:"▤"},{id:"driver",label:"Đăng chuyến",icon:"＋"},{id:"account",label:"Tài khoản",icon:"◎"}];
 export default function Home(){
  const [mode,setMode]=useState<Mode>("passenger"),[view,setView]=useState<View>("home");
- const [origin,setOrigin]=useState(""),[destination,setDestination]=useState(""),[date,setDate]=useState(""),[quantity,setQuantity]=useState("1"),[volume,setVolume]=useState("0.1"),[round,setRound]=useState(false),[returnDate,setReturnDate]=useState("");
+ const [origin,setOrigin]=useState(""),[destination,setDestination]=useState(""),[date,setDate]=useState(""),[quantity,setQuantity]=useState("1"),[volume,setVolume]=useState("0.1"),[round,setRound]=useState(false),[returnDate,setReturnDate]=useState(""),[charter,setCharter]=useState(false);
  const [message,setMessage]=useState("");
  const [loading,setLoading]=useState(false);
  const [results,setResults]=useState<SearchTrip[]|null>(null);
@@ -29,7 +29,7 @@ export default function Home(){
  function changeMode(m:Mode){setMode(m);setQuantity("1");setRound(false);reset();}
  function go(v:View){setView(v);reset();}
  async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalizePlaceName(origin)===normalizePlaceName(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
- const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,volume:mode==="cargo"?volume:undefined,returnDate:mode==="tourism"&&round?returnDate:undefined},{signal:controller.signal});
+ const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,volume:mode==="cargo"?volume:undefined,returnDate:mode==="tourism"&&round?returnDate:undefined,charter:mode==="tourism"&&round?charter:undefined},{signal:controller.signal});
  if(pending.current!==controller)return;
  pending.current=null;setLoading(false);
  if(typeof status!=="string"){setResults(status.trips);return;}
@@ -47,11 +47,11 @@ export default function Home(){
  <label>{mode==="cargo"?"Khối lượng (kg)":"Số hành khách"}<input required type="number" min={mode==="cargo"?0.1:1} max={mode==="cargo"?10000:16} step={mode==="cargo"?0.1:1} value={quantity} onChange={e=>{setQuantity(e.target.value);reset()}}/></label>
  {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" max="100000" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
  {mode==="tourism"&&<label>Hành trình<select value={round?"round":"one"} onChange={e=>{setRound(e.target.value==="round");reset()}}><option value="one">Một chiều</option><option value="round">Khứ hồi</option></select></label>}
- {mode==="tourism"&&round&&<label>Ngày về<input type="date" required min={date} value={returnDate} onChange={e=>{setReturnDate(e.target.value);reset()}}/></label>}
+ {mode==="tourism"&&round&&<><label>Ngày về<input type="date" required min={date} value={returnDate} onChange={e=>{setReturnDate(e.target.value);reset()}}/></label><label className="inline-flex items-center gap-2"><input type="checkbox" checked={charter} onChange={e=>{setCharter(e.target.checked);reset()}}/> Bao xe riêng (đặt toàn bộ ghế)</label></>}
  <button className="primary full" type="submit" disabled={loading} aria-busy={loading}>{loading?"Đang tìm chuyến…":"⌕ Tìm chuyến"}</button></form>{loading&&<p id="search-loading" className="notice" role="status" aria-live="polite" aria-atomic="true">Đang tìm chuyến phù hợp, vui lòng chờ…</p>}
  </section>
  {results!==null&&<section className="panel" aria-labelledby="result-title"><h2 id="result-title">Kết quả tìm chuyến</h2><p role="status">{results.length===0?"Không tìm thấy chuyến phù hợp.":`Tìm thấy ${results.length} chuyến phù hợp.`}</p>
- {results.length>0&&<><p>Giá cước và tình trạng chỗ cần được xác nhận. Chưa nhận đặt chuyến.</p><ul className="grid gap-3" aria-label="Danh sách chuyến">{results.map(trip=><li key={trip.id} className="notice"><strong>{modes.find(m=>m.id===trip.service)?.title}</strong><p>Khởi hành: {formatTime(trip.departureTime)}</p><p>Dự kiến đến: {formatTime(trip.arrivalTime)}</p><button type="button" className="secondary" onClick={()=>setSelectedTrip(trip)}>Xem chi tiết</button><button className="primary" disabled>Chưa mở đặt chuyến</button></li>)}</ul></>}
+ {results.length>0&&<><p>Giá cước và tình trạng chỗ cần được xác nhận. Chưa nhận đặt chuyến.</p><ul className="grid gap-3" aria-label="Danh sách chuyến">{results.map(trip=><li key={trip.id} className="notice"><strong>{modes.find(m=>m.id===trip.service)?.title}</strong><p>Khởi hành: {formatTime(trip.departureTime)}</p><p>Dự kiến đến: {formatTime(trip.arrivalTime)}</p>{trip.vehicleType&&<p>Loại xe: {trip.vehicleType}</p>}{trip.stops&&trip.stops.length>0&&<p>Điểm tham quan: {trip.stops.map(s=>s.name).join(" · ")}</p>}{trip.returnTrip&&<><p>Xe chiều về: {formatTime(trip.returnTrip.departureTime)} – {formatTime(trip.returnTrip.arrivalTime)}</p><p>Xe về: {trip.returnTrip.vehicleType}</p></>}<button type="button" className="secondary" onClick={()=>setSelectedTrip(trip)}>Xem chi tiết</button><button className="primary" disabled>Chưa mở đặt chuyến</button></li>)}</ul></>}
  </section>}
  {selectedTrip&&<TripDetailPanel key={selectedTrip.id} trip={selectedTrip} quantity={Number(quantity)} onClose={()=>setSelectedTrip(null)}/>}
  {mode==="cargo"&&<CargoDraftForm/>}

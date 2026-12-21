@@ -43,3 +43,10 @@ test('API tìm chuyến đồng bộ giới hạn sức chứa với giao diện
  assert.equal(parseSearch(url({service:'cargo',volume:'0.01',quantity:'10000'})).quantity,10000);
  assert.equal(parseSearch(url({service:'tourism',quantity:'16'})).quantity,16);
 });
+
+test('chỉ chấp nhận charter boolean cho du lịch khứ hồi',()=>{
+ const base='https://api.example/trips/search?service=tourism&origin=A&destination=B&date=2027-01-01&quantity=2&returnDate=2027-01-02';
+ assert.equal(parseSearch(new URL(base+'&charter=true')).charter,true);
+ assert.equal(parseSearch(new URL(base+'&charter=maybe')),null);
+ assert.equal(parseSearch(new URL('https://api.example/trips/search?service=tourism&origin=A&destination=B&date=2027-01-01&quantity=2&charter=true')),null);
+});
