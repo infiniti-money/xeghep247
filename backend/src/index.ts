@@ -3,6 +3,7 @@ import {lookupTrips} from './search-repository.ts';
 import type {SearchEnv} from './search-repository.ts';
 import {authenticate} from './auth.ts';
 import type {IdentityProvider} from './auth.ts';
+import {createSupabaseIdentityProvider} from './supabase-identity.ts';
 import {decodeDetail,decodeSeats} from './trip-detail.mjs';
 type DetailProvider={detail(id:string):Promise<unknown>;seats(id:string,from:number,to:number):Promise<unknown>};
 import {handleCommand} from './command-handler.ts';
@@ -13,6 +14,7 @@ import type {Role} from './auth.ts';
 type DashboardProvider={summary(actorId:string,role:Role):Promise<unknown>};
 type Env = SearchEnv & { ALLOWED_ORIGINS?: string };
 export function createWorker(provider?:IdentityProvider,details?:DetailProvider,commands?:CommandProvider,dashboard?:DashboardProvider){return {async fetch(request:Request, env:Env={}):Promise<Response>{
+ const identity=provider??createSupabaseIdentityProvider(env);
  const url=new URL(request.url);
  const origin=request.headers.get("Origin");
  const allowed=(env.ALLOWED_ORIGINS??"").split(",").map(x=>x.trim()).filter(x=>{
@@ -38,19 +40,19 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider,
  if(request.method==="GET"&&url.pathname==="/health")return json({service:"xeghep247-api",status:"ok",database:"not_configured"});
  if(url.pathname==="/commands"){
   if(request.method!=="POST"){headers.set("Allow","POST");return new Response(null,{status:405,headers});}
-  const result=await handleCommand(request,provider,commands);return json(result.body,result.status);
+  const result=await handleCommand(request,identity,commands);return json(result.body,result.status);
  }
  if(url.pathname==="/dashboard"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
   if(url.search)return json({error:"invalid_dashboard_query"},400);
   if(!dashboard)return json({error:"dashboard_not_configured"},503);
-  const result=await authenticate(request,provider);if(result.status!==200)return json({error:result.error},result.status);
+  const result=await authenticate(request,identity);if(result.status!==200)return json({error:result.error},result.status);
   if(!result.actor.isVerified)return json({error:"forbidden"},403);
   try{const dto=decodeDashboard(await dashboard.summary(result.actor.id,result.actor.role),result.actor.role);return dto?json(dto):json({error:"dashboard_unavailable"},503);}catch{return json({error:"dashboard_unavailable"},503);}
  }
  if(url.pathname==="/profile"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
-  const result=await authenticate(request,provider);
+  const result=await authenticate(request,identity);
   if(result.status!==200)return json({error:result.error},result.status);
   return json({profile:result.actor});
  }
