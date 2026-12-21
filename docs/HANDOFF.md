@@ -152,3 +152,11 @@
 - Hai phiên PostgreSQL độc lập cùng xác nhận hai đơn 70 kg / 1,5 m³ trên chuyến có tải 100 kg / 2 m³.
 - Kỳ vọng đúng một giao dịch thành công; tồn tải còn 30 kg / 0,5 m³, một đơn matched và một event cargo_matched.
 - Gắn script vào CI database; chỉ kiểm thử, không thay đổi nghiệp vụ hoặc dữ liệu production.
+
+## Bổ sung kiểm thử hợp đồng health giao diện — 22/12/2026 (UTC+7)
+- Nền: PR #77, nhánh `fix/health-readiness-explicit-20261221`.
+- Commit kiểm thử: `605bb4e7fb58727a9f46d0ad490bb02b0da64252`.
+- Bổ sung hồi quy frontend xác minh phản hồi Worker `status: degraded`, `ready: false`, `database: not_configured` không bao giờ được hiểu là API/database sẵn sàng; thêm các tổ hợp trạng thái mâu thuẫn để bảo đảm fail-closed.
+- Tệp: `frontend/tests/api-health.test.mjs`.
+- Chưa có workflow run được GitHub trả về trên SHA mới tại thời điểm kiểm tra; không tự nhận test đã chạy. Không thay đổi logic production, cấu hình, dữ liệu hoặc giao dịch.
+- Tiếp theo: xác minh CI và Browser E2E trên head SHA mới; chỉ xem xét merge sau khi các kiểm tra bắt buộc thành công và PR được đưa khỏi Draft theo đúng quy trình review.
