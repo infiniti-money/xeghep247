@@ -39,7 +39,7 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider,
   headers.set("Vary","Origin, Access-Control-Request-Method, Access-Control-Request-Headers");
   return new Response(null,{status:204,headers});
  }
- if(request.method==="GET"&&url.pathname==="/health")return json({service:"xeghep247-api",status:"ok",database:"not_configured"});
+ if(request.method==="GET"&&url.pathname==="/health")return json({service:"xeghep247-api",status:"degraded",ready:false,database:"not_configured"});
  if(url.pathname==="/commands"){
   if(request.method!=="POST"){headers.set("Allow","POST");return new Response(null,{status:405,headers});}
   const result=await handleCommand(request,identity,commandProvider);return json(result.body,result.status);

@@ -8,6 +8,8 @@ Chỉ sử dụng gói miễn phí. Cloudflare Pages là ứng dụng chính th�
 - [ ] P5: kiểm thử RLS, đồng thời, bảo mật, CI/CD, triển khai; xác minh yêu cầu pháp lý/an toàn trước thương mại.
 - [ ] P6: phát hành v0.1.0 sau khi nghiệm thu đầu cuối.
 - [ ] P7: hoàn thiện từ phản hồi.
+P3/P4 (21/12/2026): API `/health` không còn trả `status: ok` khi cơ sở dữ liệu chưa cấu hình; trả `status: degraded`, `ready: false`, `database: not_configured`. Bổ sung hồi quy HTTP cho trạng thái này. Đây chỉ là health metadata, không phải readiness probe kết nối Supabase. Chờ CI trên nhánh sửa; chưa deploy.
+
 Mỗi lượt kiểm tra main/PR/CI trước, thực hiện mã nguồn thực tế, cập nhật lộ trình, chỉ hợp nhất khi CI đạt. Không để lộ thông tin bí mật, không kích hoạt dịch vụ trả phí, không tuyên bố triển khai chưa xác minh.
 
 P4: Chặn tìm chuyến giả, đăng chuyến và đăng nhập khi API chưa sẵn sàng; dữ liệu chuyến mẫu chỉ dùng trong kiểm thử. Giao diện chi tiết/ghế sẽ nối lại với dữ liệu API thật. Chờ CI và kiểm thử trình duyệt.
@@ -70,3 +72,5 @@ P5 (21/12/2026): Chạy bộ E2E trên Chromium desktop/mobile và WebKit deskto
 
 
 P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả rỗng có status riêng; chuẩn hóa địa danh Unicode NFKC/NFD, dấu và khoảng trắng; unit test Unicode và E2E tuyến trùng/viewport 390px trên Chromium + WebKit. Kết quả API chỉ hiển thị khi DTO v1 hợp lệ; không dùng fixture thay dữ liệu thật.
+
+P3/P4 (22/12/2026): Hợp đồng health phía giao diện chỉ chấp nhận sẵn sàng khi `service=xeghep247-api`, `status=ok`, `ready=true` và `database=ready`; phản hồi thiếu `ready`, mâu thuẫn hoặc degraded đều fail-closed. CI trước đó phát hiện thiếu điều kiện `ready=true`; đã sửa và bổ sung hồi quy trên PR #77, chờ CI mới. Chưa có kết nối Supabase hoặc triển khai production.

@@ -1,5 +1,15 @@
 # Bàn giao phát triển XeGhép247
 
+## Phiên sửa health readiness — 21/12/2026 (UTC+7)
+- Nền `main`: `33f40d5190d29998a544347afe50bfbd0c8ef92f`.
+- Nhánh: `fix/health-readiness-explicit-20261221`.
+- Thay đổi: `backend/src/index.ts` không còn báo `status: ok` khi database chưa cấu hình; phản hồi `status: degraded`, `ready: false`, `database: not_configured`.
+- Hồi quy: `backend/tests/search.test.mjs` xác minh HTTP 200 của endpoint health không bị hiểu là sẵn sàng, cùng các trường service/database/cache-control.
+- Commit: `94e1d3a6b51bfb52724b223d161237afd7aa417a` (mã nguồn), `590bb22b22b50e831e67a18f5fa0a7ae2ff45e91` (test).
+- Chưa chạy test cục bộ qua GitHub connector; chờ CI trên PR. Chưa merge/deploy. Đây không phải health probe kết nối database; cần cấu hình Supabase và kiểm tra kết nối thật trước khi báo ready.
+- Rollback: revert PR nếu hợp đồng health gây regression cho consumer; không thay schema, secret, RLS hoặc dữ liệu production.
+
+
 ## Phiên làm việc — 21/12/2026 (UTC+7)
 
 ### Trạng thái nền
@@ -142,3 +152,21 @@
 - Hai phiên PostgreSQL độc lập cùng xác nhận hai đơn 70 kg / 1,5 m³ trên chuyến có tải 100 kg / 2 m³.
 - Kỳ vọng đúng một giao dịch thành công; tồn tải còn 30 kg / 0,5 m³, một đơn matched và một event cargo_matched.
 - Gắn script vào CI database; chỉ kiểm thử, không thay đổi nghiệp vụ hoặc dữ liệu production.
+
+## Bổ sung kiểm thử hợp đồng health giao diện — 22/12/2026 (UTC+7)
+- Nền: PR #77, nhánh `fix/health-readiness-explicit-20261221`.
+- Commit kiểm thử: `605bb4e7fb58727a9f46d0ad490bb02b0da64252`.
+- Bổ sung hồi quy frontend xác minh phản hồi Worker `status: degraded`, `ready: false`, `database: not_configured` không bao giờ được hiểu là API/database sẵn sàng; thêm các tổ hợp trạng thái mâu thuẫn để bảo đảm fail-closed.
+- Tệp: `frontend/tests/api-health.test.mjs`.
+- Chưa có workflow run được GitHub trả về trên SHA mới tại thời điểm kiểm tra; không tự nhận test đã chạy. Không thay đổi logic production, cấu hình, dữ liệu hoặc giao dịch.
+- Tiếp theo: xác minh CI và Browser E2E trên head SHA mới; chỉ xem xét merge sau khi các kiểm tra bắt buộc thành công và PR được đưa khỏi Draft theo đúng quy trình review.
+
+
+## Sửa lỗi CI readiness — 22/12/2026 (UTC+7)
+- PR #77, nhánh `fix/health-readiness-explicit-20261221`, nền main `33f40d5190d29998a544347afe50bfbd0c8ef92f`.
+- CI run 50853010073 và lần trước 50852947082 đều xác nhận frontend thất bại tại `frontend/tests/api-health.test.mjs:53`: phản hồi `status: ok`, `database: ready` nhưng thiếu `ready: true` vẫn bị phân loại là `ready`.
+- Đã sửa `frontend/src/app/api-health.mjs` yêu cầu đồng thời `service=xeghep247-api`, `status=ok`, `ready=true` và `database=ready`; thiếu cờ readiness tường minh sẽ fail-closed.
+- Cập nhật hồi quy: chỉ fixture có `ready: true` mới được phân loại sẵn sàng; thêm ca thiếu cờ `ready` và cập nhật các fixture timeout/content-type.
+- Commit: `14a221d5962a129d96100cc2a3da19fbadc33be4` (logic); `b2138cb3061139ae44434fad3db0a105fb0cc75c` (test).
+- Chưa có kết quả CI trên SHA mới tại thời điểm ghi; không tuyên bố PASS. Browser E2E trước đó thành công trên SHA cũ không thay thế CI frontend.
+- Không thay đổi endpoint Worker, Supabase, secrets, RLS, dữ liệu hoặc giao dịch. Chỉ báo sẵn sàng khi health contract xác nhận đầy đủ.
