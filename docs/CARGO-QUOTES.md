@@ -1,0 +1,3 @@
+# Tạo đơn hàng từ báo giá VND
+Báo giá do máy chủ tin cậy chuẩn bị, gắn với chủ hàng, địa danh đã duyệt, khung giờ, kg/m³, loại hàng, giá VND và thời hạn. RPC create_cargo_order_from_quote chỉ nhận actor đã xác minh và ID báo giá, khóa báo giá, tạo đơn và sự kiện cùng giao dịch, gọi lại trả cùng ID. Không tự định giá hoặc nhận giá tự khai báo từ client. RLS, quyền service_role, kiểm thử SQL cho sai chủ, hết hạn và gọi lặp.
+Chưa có API phát hành/đọc báo giá, chưa kết nối dispatcher, chưa kiểm thử đa phiên cùng báo giá. Giá fixture chỉ dùng trong CI, chưa có bảng giá kinh doanh hoặc chính sách thanh toán. Không mở giao dịch production.
