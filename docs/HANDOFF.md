@@ -118,3 +118,13 @@
 - Bổ sung project WebKit desktop và iPhone 13 mô phỏng, giữ nguyên Chromium desktop/mobile.
 - Cài browser binary bằng Playwright, không gọi apt --with-deps (đã từng lỗi HTTP 403 từ kho Microsoft).
 - Chờ CI và E2E trên đúng SHA. WebKit mô phỏng không thay thế Safari/iOS thiết bị thật.
+
+
+## P3 — Supabase Auth và RLS: xử lý JWT bị thu hồi giữa hai bước (21/12/2026)
+- Nền main: e55c4c71cc807d2c4212681bac6ec6c831b81d9c.
+- Nhánh: fix/p3-supabase-auth-profile-failclosed-20261221.
+- Sửa `createSupabaseIdentityProvider`: nếu Supabase Auth xác minh JWT thành công nhưng token bị thu hồi hoặc RLS từ chối khi đọc `public.users`, trả về danh tính không hợp lệ (401/403), không biến thành lỗi hệ thống 503.
+- Siết Content-Type hồ sơ đúng `application/json` (cho phép tham số charset), tránh chấp nhận JSONP.
+- Bổ sung unit test cho token bị thu hồi, RLS 403 và content-type giả mạo.
+- Không thay đổi RLS policy, không cấp thêm quyền, không chạy migration hosted hoặc bật production.
+- Chờ CI đúng head SHA trước khi merge.
