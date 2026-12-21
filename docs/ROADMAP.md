@@ -67,3 +67,6 @@ P4 (21/12/2026): Nâng trợ năng cho biểu mẫu bản nháp chuyến: liên 
 
 
 P5 (21/12/2026): Chạy bộ E2E trên Chromium desktop/mobile và WebKit desktop/iPhone mô phỏng; không sử dụng apt --with-deps để tránh lỗi kho ngoài, không coi mô phỏng là nghiệm thu Safari trên thiết bị iOS thật.
+
+
+P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả rỗng có status riêng; chuẩn hóa địa danh Unicode NFKC/NFD, dấu và khoảng trắng; unit test Unicode và E2E tuyến trùng/viewport 390px trên Chromium + WebKit. Kết quả API chỉ hiển thị khi DTO v1 hợp lệ; không dùng fixture thay dữ liệu thật.
