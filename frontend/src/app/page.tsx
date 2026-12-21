@@ -2,6 +2,7 @@
 import {useState,useEffect,useRef} from "react";
 import {searchTrips} from "./trip-search.mjs";
 import {searchStatusMessage} from "./search-status.mjs";
+import {normalizePlaceName} from "./route-normalize.mjs";
 import type {SearchTrip} from "./trip-search.mjs";
 const formatTime=(value:string)=>new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(value));
 import {checkApi} from "./api-health.mjs";
@@ -12,7 +13,6 @@ import TripDetailPanel from "./trip-detail-panel";
 type Mode="passenger"|"cargo"|"tourism";
 type View="home"|"activity"|"driver"|"account";
 const modes:{id:Mode;title:string;desc:string;icon:string}[]=[{id:"passenger",title:"Xe ghép",desc:"Đi chung, đưa đón tận nơi",icon:"🚗"},{id:"cargo",title:"Gửi hàng",desc:"Ghép hàng dọc tuyến",icon:"📦"},{id:"tourism",title:"Ghế du lịch",desc:"Ghép đoàn, limousine",icon:"🚌"}];
-const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase().trim();
 const nav:{id:View;label:string;icon:string}[]=[{id:"home",label:"Trang chủ",icon:"⌂"},{id:"activity",label:"Chuyến của tôi",icon:"▤"},{id:"driver",label:"Đăng chuyến",icon:"＋"},{id:"account",label:"Tài khoản",icon:"◎"}];
 export default function Home(){
  const [mode,setMode]=useState<Mode>("passenger"),[view,setView]=useState<View>("home");
@@ -28,7 +28,7 @@ export default function Home(){
  function reset(){pending.current?.abort();pending.current=null;setLoading(false);setMessage("");setResults(null);setSelectedTrip(null);}
  function changeMode(m:Mode){setMode(m);setQuantity("1");setRound(false);reset();}
  function go(v:View){setView(v);reset();}
- async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalize(origin)===normalize(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
+ async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalizePlaceName(origin)===normalizePlaceName(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
  const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,volume:mode==="cargo"?volume:undefined,returnDate:mode==="tourism"&&round?returnDate:undefined},{signal:controller.signal});
  if(pending.current!==controller)return;
  pending.current=null;setLoading(false);
@@ -48,7 +48,7 @@ export default function Home(){
  {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" max="100000" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
  {mode==="tourism"&&<label>Hành trình<select value={round?"round":"one"} onChange={e=>{setRound(e.target.value==="round");reset()}}><option value="one">Một chiều</option><option value="round">Khứ hồi</option></select></label>}
  {mode==="tourism"&&round&&<label>Ngày về<input type="date" required min={date} value={returnDate} onChange={e=>{setReturnDate(e.target.value);reset()}}/></label>}
- <button className="primary full" type="submit" disabled={loading} aria-busy={loading}>{loading?"Đang tìm chuyến…":"⌕ Tìm chuyến"}</button></form>
+ <button className="primary full" type="submit" disabled={loading} aria-busy={loading}>{loading?"Đang tìm chuyến…":"⌕ Tìm chuyến"}</button></form>{loading&&<p id="search-loading" className="notice" role="status" aria-live="polite" aria-atomic="true">Đang tìm chuyến phù hợp, vui lòng chờ…</p>}
  </section>
  {results!==null&&<section className="panel" aria-labelledby="result-title"><h2 id="result-title">Kết quả tìm chuyến</h2><p role="status">{results.length===0?"Không tìm thấy chuyến phù hợp.":`Tìm thấy ${results.length} chuyến phù hợp.`}</p>
  {results.length>0&&<><p>Giá cước và tình trạng chỗ cần được xác nhận. Chưa nhận đặt chuyến.</p><ul className="grid gap-3" aria-label="Danh sách chuyến">{results.map(trip=><li key={trip.id} className="notice"><strong>{modes.find(m=>m.id===trip.service)?.title}</strong><p>Khởi hành: {formatTime(trip.departureTime)}</p><p>Dự kiến đến: {formatTime(trip.arrivalTime)}</p><button type="button" className="secondary" onClick={()=>setSelectedTrip(trip)}>Xem chi tiết</button><button className="primary" disabled>Chưa mở đặt chuyến</button></li>)}</ul></>}
@@ -59,7 +59,7 @@ export default function Home(){
  {view==="activity"&&<section className="panel"><h1>Chuyến của tôi</h1><p>Đăng nhập khi hệ thống xác thực sẵn sàng để xem lịch sử chuyến.</p></section>}
  {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><TripDraftForm/><button className="primary" disabled>Đăng chuyến</button></section>}
  {view==="account"&&<AccountPanel/>}
- <div role="status" aria-live="polite">{message&&<p className="notice">{message}</p>}</div>
+ <div role={message?"alert":"status"} aria-live={message?"assertive":"polite"} aria-atomic="true">{message&&<p className="notice">{message}</p>}</div>
  <footer>XeGhép247 · Hệ thống đang phát triển · Chưa nhận giao dịch.</footer></main>
  <nav className="bottom-nav" aria-label="Điều hướng chính">{nav.map(n=><button key={n.id} aria-current={view===n.id?"page":undefined} className={view===n.id?"current":""} onClick={()=>go(n.id)}><span aria-hidden="true">{n.icon}</span><small>{n.label}</small></button>)}</nav></div>
 }
