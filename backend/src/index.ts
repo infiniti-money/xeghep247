@@ -52,7 +52,7 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider,
  }
  if(url.pathname==="/profile"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
-  const result=await authenticate(request,provider);
+  const result=await authenticate(request,identity);
   if(result.status!==200)return json({error:result.error},result.status);
   return json({profile:result.actor});
  }
