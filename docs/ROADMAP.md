@@ -64,3 +64,6 @@ P4 (2026-12-21): CI frontend của nhánh xác thực đầu vào tìm chuyến 
 
 
 P4 (21/12/2026): Nâng trợ năng cho biểu mẫu bản nháp chuyến: liên kết lỗi xác thực của dịch vụ, tuyến, thời gian, sức chứa, loại hành trình, chiều về và điểm trung gian với điều khiển qua aria-invalid/aria-describedby; thông báo kết quả có role=status và aria-atomic. E2E mobile kiểm tra lỗi hai địa danh trùng được công bố cho cả hai trường và tự gỡ trạng thái lỗi sau khi sửa. Đây vẫn là bản nháp trong bộ nhớ, không lưu/gửi dữ liệu hoặc mở đăng chuyến. Chờ CI frontend/backend/database và Browser E2E trên đúng SHA PR.
+
+
+P4 (21/12/2026): Bổ sung trạng thái loading có aria-live, lỗi dùng alert assertive, kết quả rỗng có status; chuẩn hóa địa danh Unicode NFKC/NFD, dấu và khoảng trắng ở UI; kiểm thử hồi quy và viewport 390px. Kết quả API chỉ hiển thị khi DTO phiên bản 1 hợp lệ; dữ liệu mẫu không được dùng thay dữ liệu thật.
