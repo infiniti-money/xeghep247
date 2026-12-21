@@ -14,3 +14,5 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 
 - [x] PR #34: E2E Chromium 8/8 trên desktop và mobile, đã hợp nhất. Chưa nghiệm thu giao dịch thật.
 - [ ] Bản nháp đăng hàng riêng, khung giờ lấy hàng, kg/m³, loại hàng, kiểm tra tại chỗ và E2E. Không lưu/gửi hoặc tự định giá; chờ CI mới.
+
+- [ ] P4 — thông báo trạng thái tìm chuyến: đã tách ánh xạ trạng thái ra module kiểm thử độc lập, có thông báo dự phòng cho mã mới/không hợp lệ; chờ CI và E2E trên PR. Không mở giao dịch khi API chưa sẵn sàng.
