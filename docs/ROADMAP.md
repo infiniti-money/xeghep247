@@ -77,3 +77,12 @@ P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả
 - [ ] Kiểm thử model cho từng sơ đồ, giới hạn sức chứa và dữ liệu loại xe không hợp lệ; E2E mobile 390px xác minh đổi loại xe, cập nhật số ghế, lỗi vượt sức chứa và không tràn ngang.
 - [ ] Giữ sơ đồ là minh họa UI, không phải dữ liệu xe/tồn ghế. Không gọi API, không lưu bản nháp, không đăng chuyến và không mở giao dịch.
 - [ ] Tiếp tục hoàn thiện màn hình lịch trình nhiều điểm, dashboard vai trò, chi tiết chuyến và sơ đồ ghế thực tế chỉ sau khi UI/contract độc lập đạt kiểm thử.
+
+
+## P4 — Hoàn thiện giao diện trước API (21/12/2026)
+- [ ] P4.1: tìm chuyến ba dịch vụ, kiểm tra loading/error/empty, validation và không hiển thị fixture như dữ liệu thật.
+- [ ] P4.2: chi tiết lịch trình, chọn đoạn đón/trả, sơ đồ ghế chỉ lấy từ DTO API đã xác minh; chưa có DTO thì hiển thị trạng thái chưa sẵn sàng.
+- [ ] P4.3–P4.4: nhiều điểm, thứ tự điểm, một chiều/khứ hồi, xe chiều về, bao xe và loại phương tiện; xác thực thời gian, giới hạn số điểm và sức chứa ở bản nháp.
+- [ ] P4.5–P4.8: khu vực hành khách, chủ hàng, tài xế/nhà xe và admin; trạng thái giấy tờ, đơn/chuyến và lịch sử phải gắn dữ liệu theo quyền máy chủ, giao diện khóa khi thiếu API.
+- [ ] P4.9–P4.10: Chromium/WebKit, viewport 390/768/1440, keyboard, screen reader, reduced motion, forced colors, static export và HTTP assets.
+- [ ] Không mở giao dịch, không giả dữ liệu, không triển khai demo công khai hoặc phát hành trước nghiệm thu.
