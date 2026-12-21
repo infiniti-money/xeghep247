@@ -4,7 +4,7 @@ function parseResults(body, service) {
   const ids = new Set(), trips = [];
   for (const item of body.trips) {
     if (!item || typeof item.id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id) || ids.has(item.id.toLowerCase()) || item.service !== service) return null;
-    const timestamp = value => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().replace(".000Z","Z") === value;
+    const timestamp = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().replace(".000Z","Z") === value;
     if (!timestamp(item.departureTime) || !timestamp(item.arrivalTime) || Date.parse(item.arrivalTime) <= Date.parse(item.departureTime)) return null;
     ids.add(item.id.toLowerCase());
     trips.push({id:item.id, service:item.service, departureTime:item.departureTime, arrivalTime:item.arrivalTime});
@@ -12,11 +12,11 @@ function parseResults(body, service) {
   return {status:"success", trips};
 }
 const validDate = value => {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === value;
 };
-const comparablePlace = value => value.normalize("NFKC").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/gi,"d").toLocaleLowerCase("vi").replace(/\\s+/g," ").trim();
+const comparablePlace = value => value.normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLocaleLowerCase("vi").replace(/\s+/g," ").trim();
 function validSearchQuery(query) {
   if (!query || !["cargo","passenger","tourism"].includes(query.service)) return false;
   if (typeof query.origin !== "string" || typeof query.destination !== "string" ||
