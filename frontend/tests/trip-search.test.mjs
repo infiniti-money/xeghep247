@@ -104,3 +104,10 @@ test("kết quả khứ hồi phải có hai chuyến riêng và điểm công k
  assert.deepEqual(got,{status:"success",trips:[{...out,returnTrip:back}]});
  for(const bad of [{...out},{...out,returnTrip:{...back,id:out.id}},{...out,returnTrip:{...back,departureTime:"2026-12-31T01:00:00Z"}}])assert.equal(await searchTrips("https://api.example",q,{fetcher:async()=>Response.json({version:1,trips:[bad]})}),"unsupported_response");
 });
+
+test("bao xe chỉ được gửi cùng tìm kiếm du lịch khứ hồi",async()=>{
+ const q={service:"tourism",origin:"A",destination:"B",date:"2027-01-01",returnDate:"2027-01-02",quantity:"2",charter:true};
+ const result=await searchTrips("https://api.example",q,{fetcher:async url=>{assert.equal(url.searchParams.get("charter"),"true");return Response.json({version:1,trips:[]});}});
+ assert.deepEqual(result,{status:"success",trips:[]});
+ assert.equal(await searchTrips("https://api.example",{...q,returnDate:undefined},{fetcher:async()=>assert.fail("không được gọi mạng")}),"invalid");
+});
