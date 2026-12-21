@@ -118,3 +118,11 @@
 - Bổ sung project WebKit desktop và iPhone 13 mô phỏng, giữ nguyên Chromium desktop/mobile.
 - Cài browser binary bằng Playwright, không gọi apt --with-deps (đã từng lỗi HTTP 403 từ kho Microsoft).
 - Chờ CI và E2E trên đúng SHA. WebKit mô phỏng không thay thế Safari/iOS thiết bị thật.
+
+
+## P4 — Trạng thái tìm chuyến và responsive (21/12/2026)
+- Nhánh: feat/p4-search-feedback-webkit-main-20261221; tạo từ main sau khi PR #65 WebKit được hợp nhất.
+- Loading được công bố bằng aria-live; lỗi dùng role=alert; empty state giữ status riêng.
+- Chuẩn hóa địa danh UI theo Unicode NFKC/NFD, dấu tiếng Việt và khoảng trắng Unicode; không sửa chuỗi người dùng nhập.
+- Unit test Unicode và E2E tuyến trùng/viewport 390px; workflow main hiện chạy Chromium/WebKit desktop + mobile.
+- Không bật production hoặc giao dịch; API search cần Supabase RPC/danh mục công khai được nghiệm thu.
