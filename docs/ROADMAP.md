@@ -70,3 +70,9 @@ P5 (21/12/2026): Chạy bộ E2E trên Chromium desktop/mobile và WebKit deskto
 
 
 P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả rỗng có status riêng; chuẩn hóa địa danh Unicode NFKC/NFD, dấu và khoảng trắng; unit test Unicode và E2E tuyến trùng/viewport 390px trên Chromium + WebKit. Kết quả API chỉ hiển thị khi DTO v1 hợp lệ; không dùng fixture thay dữ liệu thật.
+
+
+## P4 — Hợp đồng kết quả tour khứ hồi (21/12/2026)
+- PR #74 bổ sung tìm cặp chuyến du lịch hai chiều, điểm dừng công khai và tùy chọn bao xe yêu cầu đủ toàn bộ ghế ở cả hai chiều. Phần này chỉ là tìm kiếm; chưa giữ ghế/đặt chỗ.
+- Bộ giải mã Worker kiểm tra ID chuyến, thời gian, xe, điểm dừng; chỉ nhận chỉ mục điểm dừng liên tục theo đúng thứ tự, loại nhãn rỗng và chuẩn hóa khoảng trắng. Kiểm thử hồi quy đang chạy trên head PR mới nhất.
+- Tiêu chí trước khi tích hợp: CI backend/frontend/database và Browser E2E đạt trên cùng head SHA; kiểm tra quyền thực thi RPC chỉ service_role; có review theo chính sách repository. Không migration hosted hoặc bật SEARCH_ENABLED trước khi có dữ liệu địa danh được duyệt và cấu hình bảo mật.
