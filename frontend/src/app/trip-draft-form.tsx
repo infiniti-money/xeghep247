@@ -3,7 +3,7 @@ import {useState} from "react";
 import {validateTripDraft} from "./trip-draft.mjs";
 import {vehicleLayoutFor,vehicleTypes} from "./vehicle-layout.mjs";
 import type {TripDraft} from "./trip-draft.mjs";
-const initial:TripDraft={service:"passenger",origin:"",destination:"",departure:"",arrival:"",weight:"",volume:"",seats:"7",vehicleType:"seven",kind:"one",returnDeparture:"",stops:""};
+const initial:TripDraft={service:"passenger",origin:"",destination:"",departure:"",arrival:"",weight:"",volume:"",seats:"7",vehicleType:"seven",returnVehicleType:"seven",kind:"one",returnDeparture:"",stops:""};
 const vehicleOptions=vehicleTypes();
 export default function TripDraftForm(){
  const [draft,setDraft]=useState(initial);
@@ -45,7 +45,7 @@ export default function TripDraftForm(){
  {draft.service==="tourism" && (
   <>
    <label>Hành trình<select aria-label="Hành trình" value={draft.kind} onChange={e=>change("kind",e.target.value as TripDraft["kind"])} {...fieldProps("kind")}><option value="one">Một chiều</option><option value="round">Khứ hồi</option><option value="charter">Bao xe</option></select></label>
-   {draft.kind==="round" && <label>Ngày giờ chiều về<input type="datetime-local" value={draft.returnDeparture} onChange={e=>change("returnDeparture",e.target.value)} {...fieldProps("returnDeparture")}/></label>}
+   {draft.kind==="round" && <><label>Ngày giờ chiều về<input type="datetime-local" value={draft.returnDeparture} onChange={e=>change("returnDeparture",e.target.value)} {...fieldProps("returnDeparture")}/></label><label>Loại xe chiều về<select aria-label="Loại xe chiều về" value={draft.returnVehicleType} onChange={e=>change("returnVehicleType",e.target.value as TripDraft["returnVehicleType"])} {...fieldProps("returnVehicleType")}>{vehicleOptions.map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label></>}
    <label className="full">Điểm trung gian (mỗi dòng một địa danh)<textarea className="block w-full rounded-xl border border-gray-300 p-3 mt-2" rows={4} maxLength={968} value={draft.stops} onChange={e=>change("stops",e.target.value)} {...fieldProps("stops")}/></label>
   </>
  )}
