@@ -47,3 +47,6 @@ P4 (2026-12-21, nhánh fix/p4-search-timeout-guard-main-20261221): Siết hợp 
 
 
 P4 (2026-12-21): Siết kiểm tra health phía giao diện: chỉ nhận HTTP 200 với application/json chính xác; từ chối phản hồi đến sau timeout ở cả bước nhận HTTP và đọc JSON. Bổ sung kiểm thử phản hồi trễ và media type sai. Health chỉ phản ánh kết nối/dịch vụ/cơ sở dữ liệu, không thay thế xác thực hoặc xác nhận API nghiệp vụ; không mở giao dịch.
+
+ 
+P4 (2026-12-21): Bổ sung kiểm tra đầu vào tìm chuyến trước khi gọi mạng: loại dịch vụ hợp lệ; ngày lịch ISO thực; điểm đi/đến không trùng sau chuẩn hóa Unicode tiếng Việt; giới hạn độ dài địa điểm; số khách nguyên 1–16; hàng hóa 0,1–10.000 kg và 0,01–100.000 m³; ngày về chỉ cho du lịch và không trước ngày đi. Đây là kiểm tra UX phía client, Worker vẫn phải xác thực độc lập. Không thay thế API/RLS và không mở giao dịch.
