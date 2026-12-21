@@ -5,18 +5,21 @@ import {authenticate} from './auth.ts';
 import type {IdentityProvider} from './auth.ts';
 import {createSupabaseIdentityProvider} from './supabase-identity.ts';
 import {decodeDetail,decodeSeats} from './trip-detail.mjs';
-type DetailProvider={detail(id:string):Promise<unknown>;seats(id:string,from:number,to:number):Promise<unknown>};
+export type DetailProvider={detail(id:string):Promise<unknown>;seats(id:string,from:number,to:number):Promise<unknown>};
 import {handleCommand} from './command-handler.ts';
 import type {CommandProvider} from './command-handler.ts';
 import {createSupabaseCommandProvider} from './supabase-command.ts';
 import {decodeDashboard} from './dashboard.mjs';
+import {createSupabaseDetailProvider,createSupabaseDashboardProvider} from './supabase-read.ts';
 import type {Role} from './auth.ts';
 // Provider phải giới hạn dữ liệu theo actorId và quyền ở database, không lấy ID từ URL.
-type DashboardProvider={summary(actorId:string,role:Role):Promise<unknown>};
+export type DashboardProvider={summary(actorId:string,role:Role):Promise<unknown>};
 type Env = SearchEnv & { ALLOWED_ORIGINS?: string };
 export function createWorker(provider?:IdentityProvider,details?:DetailProvider,commands?:CommandProvider,dashboard?:DashboardProvider){return {async fetch(request:Request, env:Env={}):Promise<Response>{
  const identity=provider??createSupabaseIdentityProvider(env);
  const commandProvider=commands??createSupabaseCommandProvider(env);
+ const detailProvider=details??createSupabaseDetailProvider(env);
+ const dashboardProvider=dashboard??createSupabaseDashboardProvider(env);
  const url=new URL(request.url);
  const origin=request.headers.get("Origin");
  const allowed=(env.ALLOWED_ORIGINS??"").split(",").map(x=>x.trim()).filter(x=>{
@@ -47,10 +50,10 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider,
  if(url.pathname==="/dashboard"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
   if(url.search)return json({error:"invalid_dashboard_query"},400);
-  if(!dashboard)return json({error:"dashboard_not_configured"},503);
+  if(!dashboardProvider)return json({error:"dashboard_not_configured"},503);
   const result=await authenticate(request,identity);if(result.status!==200)return json({error:result.error},result.status);
   if(!result.actor.isVerified)return json({error:"forbidden"},403);
-  try{const dto=decodeDashboard(await dashboard.summary(result.actor.id,result.actor.role),result.actor.role);return dto?json(dto):json({error:"dashboard_unavailable"},503);}catch{return json({error:"dashboard_unavailable"},503);}
+  try{const dto=decodeDashboard(await dashboardProvider.summary(result.actor.id,result.actor.role),result.actor.role);return dto?json(dto):json({error:"dashboard_unavailable"},503);}catch{return json({error:"dashboard_unavailable"},503);}
  }
  if(url.pathname==="/profile"){
   if(request.method!=="GET"){headers.set("Allow","GET");return new Response(null,{status:405,headers});}
@@ -65,13 +68,13 @@ export function createWorker(provider?:IdentityProvider,details?:DetailProvider,
   const fromRaw=url.searchParams.get("from"),toRaw=url.searchParams.get("to"),from=Number(fromRaw),to=Number(toRaw);
   const seatRequest=url.pathname==="/trips/seats";
   if(seatRequest&&(!fromRaw||!toRaw||!/^\d{1,5}$/.test(fromRaw)||!/^\d{1,5}$/.test(toRaw)||from<0||to<=from||to>10000))return json({error:"invalid_segment"},400);
-  if(!details)return json({error:"detail_not_configured"},503);
+  if(!detailProvider)return json({error:"detail_not_configured"},503);
   try{
-   const detail=decodeDetail(await details.detail(id),id);
+   const detail=decodeDetail(await detailProvider.detail(id),id);
    if(!detail)return json({error:"detail_unavailable"},503);
    if(!seatRequest)return json(detail);
    if(detail.service==="cargo"||!detail.stops.some((s:{index:number})=>s.index===from)||!detail.stops.some((s:{index:number})=>s.index===to))return json({error:"invalid_segment"},400);
-   const inventory=decodeSeats(await details.seats(id,from,to),id,from,to);
+   const inventory=decodeSeats(await detailProvider.seats(id,from,to),id,from,to);
    return inventory?json(inventory):json({error:"inventory_unavailable"},503);
   }catch{return json({error:"detail_unavailable"},503);}
  }

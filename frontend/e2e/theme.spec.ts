@@ -14,3 +14,14 @@ for(const theme of ["light","dark"] as const){
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  });
 }
+
+test("Forced colors và reduced motion giữ điều hướng, focus và tương phản",async({page})=>{
+ await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});
+ await page.goto("/");
+ const service=page.getByRole("button",{name:/Xe ghép/});
+ await expect(service).toHaveAttribute("aria-pressed","true");
+ await service.focus();
+ await expect(service).toBeFocused();
+ await expect(service).toHaveCSS("outline-style","solid");
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});

@@ -5,7 +5,9 @@ test("đổi điểm đi và điểm đến trên màn hình di động",async({
  const origin=page.getByLabel("Điểm đón / lấy hàng");
  const destination=page.getByLabel("Điểm đến / trả hàng");
  await origin.fill("Hà Nội");
+ await expect(origin).toHaveValue("Hà Nội");
  await destination.fill("Huế");
+ await expect(destination).toHaveValue("Huế");
  await page.getByRole("button",{name:"Đổi điểm đi và điểm đến"}).click();
  await expect(origin).toHaveValue("Huế");
  await expect(destination).toHaveValue("Hà Nội");

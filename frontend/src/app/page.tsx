@@ -10,10 +10,14 @@ import TripDraftForm from "./trip-draft-form";
 import CargoDraftForm from "./cargo-draft-form";
 import AccountPanel from "./account-panel";
 import TripDetailPanel from "./trip-detail-panel";
+import DriverWorkspacePreview from "./driver-workspace-preview";
+import {createSupabaseSessionProvider} from "./supabase-session.mjs";
 type Mode="passenger"|"cargo"|"tourism";
 type View="home"|"activity"|"driver"|"account";
 const modes:{id:Mode;title:string;desc:string;icon:string}[]=[{id:"passenger",title:"Xe ghép",desc:"Đi chung, đưa đón tận nơi",icon:"🚗"},{id:"cargo",title:"Gửi hàng",desc:"Ghép hàng dọc tuyến",icon:"📦"},{id:"tourism",title:"Ghế du lịch",desc:"Ghép đoàn, limousine",icon:"🚌"}];
 const nav:{id:View;label:string;icon:string}[]=[{id:"home",label:"Trang chủ",icon:"⌂"},{id:"activity",label:"Chuyến của tôi",icon:"▤"},{id:"driver",label:"Đăng chuyến",icon:"＋"},{id:"account",label:"Tài khoản",icon:"◎"}];
+const sessionProvider=createSupabaseSessionProvider({NEXT_PUBLIC_SUPABASE_URL:process.env.NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,NEXT_PUBLIC_SUPABASE_ANON_KEY:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY});
+const apiBase=process.env.NEXT_PUBLIC_API_URL;
 export default function Home(){
  const [mode,setMode]=useState<Mode>("passenger"),[view,setView]=useState<View>("home");
  const [origin,setOrigin]=useState(""),[destination,setDestination]=useState(""),[date,setDate]=useState(""),[quantity,setQuantity]=useState("1"),[volume,setVolume]=useState("0.1"),[round,setRound]=useState(false),[returnDate,setReturnDate]=useState("");
@@ -22,6 +26,7 @@ export default function Home(){
  const [results,setResults]=useState<SearchTrip[]|null>(null);
  const [selectedTrip,setSelectedTrip]=useState<SearchTrip|null>(null);
  const pending=useRef<AbortController|null>(null);
+ const routeDraft=useRef({origin:"",destination:""});
  useEffect(()=>()=>pending.current?.abort(),[]);
  const [apiStatus,setApiStatus]=useState("checking");
  useEffect(()=>{let active=true;checkApi(process.env.NEXT_PUBLIC_API_URL).then(status=>{if(active)setApiStatus(status)});return()=>{active=false}},[]);
@@ -40,9 +45,9 @@ export default function Home(){
  {view==="home"&&<><section className="hero"><div className="eyebrow">DI CHUYỂN THÔNG MINH</div><h1>Mọi hành trình,<br/>đều có bạn đồng hành.</h1><p>Ghép người, ghép hàng, ghép ghế du lịch trên cùng một nền tảng.</p><div className="hero-road" aria-hidden="true">🚗 ━ ━ ━ 📍</div></section>
  <div className="service-grid">{modes.map(m=><button key={m.id} type="button" aria-pressed={m.id===mode} className={"service "+(m.id===mode?"active":"")} onClick={()=>changeMode(m.id)}><span className="service-icon">{m.icon}</span><strong>{m.title}</strong><small>{m.desc}</small></button>)}</div>
  <section className="panel"><h2>Tìm chuyến phù hợp</h2><form onSubmit={search} className="form-grid">
- <label>Điểm đón / lấy hàng<input required value={origin} onChange={e=>{setOrigin(e.target.value);reset()}} placeholder="Ví dụ: Hà Nội"/></label>
- <label>Điểm đến / trả hàng<input required value={destination} onChange={e=>{setDestination(e.target.value);reset()}} placeholder="Ví dụ: Hưng Yên"/></label>
- <button type="button" className="secondary full route-swap" aria-label="Đổi điểm đi và điểm đến" onClick={()=>{const nextOrigin=destination;setDestination(origin);setOrigin(nextOrigin);reset();}}>⇄ Đổi chiều</button>
+ <label>Điểm đón / lấy hàng<input required value={origin} onChange={e=>{routeDraft.current.origin=e.target.value;setOrigin(e.target.value);reset()}} placeholder="Ví dụ: Hà Nội"/></label>
+ <label>Điểm đến / trả hàng<input required value={destination} onChange={e=>{routeDraft.current.destination=e.target.value;setDestination(e.target.value);reset()}} placeholder="Ví dụ: Hưng Yên"/></label>
+ <button type="button" className="secondary full route-swap" aria-label="Đổi điểm đi và điểm đến" onClick={()=>{const nextOrigin=routeDraft.current.destination;const nextDestination=routeDraft.current.origin;routeDraft.current={origin:nextOrigin,destination:nextDestination};setOrigin(nextOrigin);setDestination(nextDestination);reset();}}>⇄ Đổi chiều</button>
  <label>Ngày đi<input required type="date" value={date} onChange={e=>{setDate(e.target.value);reset()}}/></label>
  <label>{mode==="cargo"?"Khối lượng (kg)":"Số hành khách"}<input required type="number" min={mode==="cargo"?0.1:1} max={mode==="cargo"?10000:16} step={mode==="cargo"?0.1:1} value={quantity} onChange={e=>{setQuantity(e.target.value);reset()}}/></label>
  {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" max="100000" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
@@ -57,8 +62,8 @@ export default function Home(){
  {mode==="cargo"&&<CargoDraftForm/>}
  <section className="panel"><h2>Khám phá dịch vụ</h2><div className="feature-grid">{["Xe tiện chuyến","Bao xe riêng","Gửi hàng liên tỉnh","Ghép đoàn du lịch","Xe chiều về","Đưa đón sân bay"].map(x=><span key={x}>{x}</span>)}</div></section></>}
  {view==="activity"&&<section className="panel"><h1>Chuyến của tôi</h1><p>Đăng nhập khi hệ thống xác thực sẵn sàng để xem lịch sử chuyến.</p></section>}
- {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><TripDraftForm/><button className="primary" disabled>Đăng chuyến</button></section>}
- {view==="account"&&<AccountPanel/>}
+ {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><DriverWorkspacePreview/><TripDraftForm/><button className="primary" disabled>Đăng chuyến</button></section>}
+ {view==="account"&&<AccountPanel provider={sessionProvider} base={apiBase}/>}
  <div id={message?"search-error":undefined} role={message?"alert":"status"} aria-live={message?"assertive":"polite"} aria-atomic="true">{message&&<p className="notice">{message}</p>}</div>
  <footer>XeGhép247 · Hệ thống đang phát triển · Chưa nhận giao dịch.</footer></main>
  <nav className="bottom-nav" aria-label="Điều hướng chính">{nav.map(n=><button key={n.id} aria-current={view===n.id?"page":undefined} className={view===n.id?"current":""} onClick={()=>go(n.id)}><span aria-hidden="true">{n.icon}</span><small>{n.label}</small></button>)}</nav></div>

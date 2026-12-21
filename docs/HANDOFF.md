@@ -142,3 +142,80 @@
 - Hai phiên PostgreSQL độc lập cùng xác nhận hai đơn 70 kg / 1,5 m³ trên chuyến có tải 100 kg / 2 m³.
 - Kỳ vọng đúng một giao dịch thành công; tồn tải còn 30 kg / 0,5 m³, một đơn matched và một event cargo_matched.
 - Gắn script vào CI database; chỉ kiểm thử, không thay đổi nghiệp vụ hoặc dữ liệu production.
+
+
+## P4 — Bản nháp phương tiện và sơ đồ ghế (21/12/2026, UTC+7)
+- Repository: `infiniti-money/xeghep247`; nhánh `feat/p4-vehicle-layout-draft-20261221`; nền `main` SHA `33f40d5190d29998a544347afe50bfbd0c8ef92f`.
+- Phạm vi: bổ sung sơ đồ tham khảo cho ô tô 4 chỗ, xe 7 chỗ, xe 16 chỗ và limousine 9 chỗ; giới hạn số ghế khai thác theo loại xe; hiển thị bản xem trước có nhãn trợ năng trong biểu mẫu đăng chuyến.
+- Tệp: `frontend/src/app/vehicle-layout.mjs`, `frontend/src/app/trip-draft.mjs`, `frontend/src/app/trip-draft.d.mts`, `frontend/src/app/trip-draft-form.tsx`, `frontend/src/app/globals.css`, `frontend/tests/vehicle-layout.test.mjs`, `frontend/tests/trip-draft.test.mjs`, `frontend/e2e/vehicle-layout.spec.ts`.
+- Ràng buộc: sơ đồ là minh họa, không đại diện xe/tồn ghế thực; không tích hợp API, không lưu bản nháp, không tạo giao dịch hoặc triển khai production.
+- Kiểm thử được thêm: model sơ đồ bốn loại xe, giới hạn số ghế, loại xe không hợp lệ, E2E đổi limousine/9 ghế, từ chối 10 ghế và viewport 390px. Chưa chạy trong sandbox cục bộ; cần CI frontend/backend/database và Browser E2E trên đúng head SHA.
+- PR: tạo Draft sau khi kiểm tra diff; chỉ chuyển sẵn sàng khi CI và rà soát diff đạt. Không merge khi thiếu điều kiện.
+- Khôi phục: revert PR riêng nếu phát hiện hồi quy; không sửa lịch sử hoặc ghi đè main.
+
+
+## P4.2–P4.8 — Hoàn thiện UI trước API (21/12/2026, UTC+7)
+- PR đang tiếp tục: #76, nhánh `feat/p4-vehicle-layout-draft-20261221`, head tại thời điểm bắt đầu `fe43758a6c9cc18bcd021e2421835c3a956e996d`.
+- Log CI xác nhận 68/68 unit test pass; build TypeScript thất bại do thiếu declaration cho `vehicle-layout.mjs` (callback `rows.map` implicit any). Browser build gặp cùng lỗi.
+- Bản sửa: thêm khai báo kiểu `vehicle-layout.d.mts`; mở rộng bản nháp du lịch có loại xe chiều về; kiểm tra loại xe chiều về hợp lệ; mở rộng khu vực quản lý theo vai trò cho hành khách/chủ hàng/tài xế-nhà xe/admin, tất cả hành động dữ liệu chưa kết nối đều khóa.
+- Phạm vi P4.2: chi tiết chuyến và chọn ghế theo đoạn tiếp tục chỉ dùng DTO API đã xác minh; không có dữ liệu thì hiển thị chưa sẵn sàng, không tạo ghế giả.
+- P4.9/P4.10: cần CI Chromium/WebKit và static export/HTTP smoke trên head mới; chưa tuyên bố nghiệm thu.
+- Không tích hợp API, không dùng dữ liệu fixture làm production, không mở giao dịch hoặc deploy.
+
+
+## Bổ sung P4.1–P4.10 — 21/12/2026 (UTC+7)
+- Sửa lỗi CI đã xác minh: TypeScript không suy luận kiểu `rows.map` của `vehicle-layout.mjs`; bổ sung `vehicle-layout.d.mts` để mô tả kiểu ghế/row và loại xe.
+- Bản nháp du lịch bổ sung loại xe chiều về riêng khi chọn khứ hồi; validation từ chối loại xe chiều về không hợp lệ.
+- Dashboard theo vai trò bổ sung các khu vực hành khách, chủ hàng, tài xế/nhà xe và admin. Các thẻ danh sách/giấy tờ/lịch sử chỉ thể hiện trạng thái chưa có API và khóa thao tác; không sinh dữ liệu.
+- E2E bổ sung kiểm tra luồng du lịch nhiều điểm/khứ hồi/xe chiều về, chuyển đổi 3 dịch vụ và responsive desktop/mobile. Cần xác minh CI sau các commit mới.
+- P4.2 vẫn dùng dữ liệu lịch trình/tồn ghế do API trả về; khi thiếu dữ liệu chi tiết thì không hiển thị ghế mẫu. Không tích hợp API trong lượt này.
+
+
+
+## Tiến độ tiếp theo P4 — 21/12/2026 (UTC+7)
+- Browser workflow #124 (run `50837193580`) trên SHA `841fc91080cdea4d10849d610ebe435da16b19cd`: static export build pass; 52 E2E pass, 8 fail.
+- Nguyên nhân 8 fail đã khoanh vùng: hai test độc lập × bốn browser projects. Test điểm dừng dùng 100 ghế nhưng xe mặc định chỉ 7 chỗ; test du lịch kiểm tra nút nav “Đăng chuyến” thay vì nút submit trong panel. Không có lỗi cài Chromium/WebKit.
+- Đã sửa hai test để dùng xe 16 chỗ/16 ghế và scope đúng nút submit. Rerun lần đầu đã được kích hoạt; kết quả phải được kiểm tra trước khi chốt.
+- Đã cập nhật TripDetailPanel: trạng thái chọn chặng, tải tồn ghế, DTO không hợp lệ/không có dữ liệu, danh sách ghế rỗng; chú giải ghế còn chỗ/đã có người/đang chọn; không giữ chỗ.
+- Đã cập nhật DashboardPanel cho tài xế: khu vực quản lý phương tiện và hồ sơ đăng ký xe, bảo hiểm, đăng kiểm, giấy phép lái xe; dữ liệu chưa có API hiển thị rỗng, upload/chỉnh sửa khóa.
+- Đã bổ sung CSS responsive cho sơ đồ ghế và thẻ phương tiện/giấy tờ.
+- Đã tăng cường static-export E2E: root 200, stylesheet/script có MIME CSS/JavaScript và body không rỗng.
+- Các commit sửa UI/test tiếp tục chạy CI tự động trên head mới; chưa xác nhận Browser workflow mới pass. Không merge, không tích hợp API, không deploy, không release.
+- Giới hạn cần ghi nhận: model hiện tại chỉ có role driver, chưa có role nhà xe riêng. Không cấp quyền nhà xe bằng suy đoán; cần quyết định mô hình role và API phân quyền trước tích hợp.
+
+
+
+## Bàn giao kết quả P4 — 21/12/2026 (UTC+7)
+- Head kiểm thử: `302dcef053a76c990bcbee38740c68035c32fcea`.
+- CI run `50840414893`: frontend, backend, database đều `success`.
+- Browser run `50840414903`: `success`; 72/72 E2E pass trên Chromium desktop/mobile và WebKit desktop/mobile.
+- Static export build pass; E2E xác minh root HTTP 200, CSS/JS HTTP 200, MIME đúng và body asset không rỗng.
+- Responsive 390/768/1440px; forced-colors, reduced-motion, keyboard/focus-visible pass.
+- Dashboard preview bốn vai trò: hành khách, chủ hàng, tài xế/nhà xe, quản trị; dữ liệu rỗng, không cấp quyền, thao tác ghi bị khóa. Mô hình tài khoản hiện chỉ có role driver, chưa có role nhà xe độc lập.
+- Trip detail/seat map: chọn đoạn theo thứ tự, trạng thái chưa chọn/loading/empty, danh sách ghế rỗng và DTO sai chuyến/sai chặng được kiểm tra; không giữ chỗ hoặc sinh dữ liệu giả.
+- E2E ban đầu 52 pass/8 fail đã được sửa: cấu hình số ghế test không khớp xe mặc định và locator nhầm nút điều hướng. Kết quả cuối 72/72 pass.
+- PR #76 vẫn Draft; chưa merge. Chưa tích hợp API, chưa deploy Cloudflare Pages, chưa release.
+- UI gate P4.1–P4.10 đạt trong phạm vi test tự động. Còn kiểm thử screen reader/WCAG thủ công, Safari trên thiết bị iOS thật, Auth/RLS, API thật, quyền nhà xe và tài liệu private.
+- Bước tiếp theo sau khi chủ dự án duyệt UI: thiết kế role nhà xe và policy tài liệu; sau đó mới nối API đọc lịch trình/tồn ghế và dashboard. Không mở giao dịch cho đến khi concurrency/RLS được nghiệm thu.
+
+
+
+## Xác nhận cuối sau fix race WebKit — 21/12/2026
+- Một lần kiểm tra trên docs head trước đó phát hiện một lỗi flaky ở test đổi điểm đi/đến: WebKit desktop nhận state cũ khi hai lần nhập và click xảy ra sát nhau.
+- Sửa page.tsx: giữ ref đồng bộ cho origin/destination ngay tại onChange; thao tác đổi chiều đọc ref mới nhất rồi cập nhật cả hai state.
+- Sửa route-swap.spec.ts: chờ từng input có giá trị đúng trước khi click đổi chiều.
+- Head đã xác nhận: 711c8ed1a52d066faa87e782b501f68d4db30874; CI frontend/backend/database pass (run 50841794900); Browser CI pass (run 50841794658), 72/72 E2E.
+- Không merge/deploy/release; PR #76 tiếp tục Draft.
+
+
+
+## Giai đoạn API sau UI — 21/12/2026
+- UI P4.1–P4.10 đã nghiệm thu trước khi mở API. API read integration hiện ở nhánh PR #76, chưa deploy.
+- Thêm backend/src/supabase-read.ts: Supabase RPC adapter cho trip_detail_v1, available_trip_seats_v1 và dashboard_summary_v1; giới hạn HTTPS project host, secret key server-side, timeout 3.5s, JSON content-type, fail-closed và DTO ghế chuẩn hóa.
+- Worker mặc định tự tạo detail/dashboard provider từ SUPABASE_URL + SUPABASE_SECRET_KEY. Không truyền secret sang client.
+- Thêm trip_detail_v1 vào tourism_availability.sql: chỉ đọc chuyến công khai, driver đã xác minh, điểm dừng lấy từ trip_public_stops/search_places, không trả địa chỉ riêng. Thu hồi quyền public/anon/authenticated; chỉ service_role được gọi.
+- Kiểm thử SQL xác minh chi tiết công khai, không lộ địa chỉ riêng, chuyến chưa công bố trả null và quyền RPC không mở cho authenticated.
+- Thêm frontend/src/app/supabase-session.mjs: đăng nhập/đăng xuất Supabase Auth bằng publishable key; token ở memory only. AccountPanel đã nối session provider và API base. Đăng ký cố ý bị khóa vì chưa có provisioning hồ sơ/role an toàn.
+- CI head 255f0ec72021497da37ca01cf6fb4d8769898690: frontend/backend/database pass; 73 frontend unit tests pass; backend 59 tests pass; Browser CI 72/72 E2E pass.
+- Chưa áp dụng migration lên Supabase hosted, chưa cấu hình secret/public env trên Cloudflare Pages/Workers, chưa deploy. PR #76 vẫn Draft.
+- API còn mở: tìm du lịch khứ hồi (hiện fail-closed nếu returnDate), dashboard danh sách phương tiện/giấy tờ, signed URL tài liệu private, role nhà xe riêng và profile provisioning. Cần hoàn tất local Supabase migration + test trước khi xin quyền triển khai hosted.

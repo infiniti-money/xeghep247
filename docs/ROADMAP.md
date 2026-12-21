@@ -70,3 +70,58 @@ P5 (21/12/2026): Chạy bộ E2E trên Chromium desktop/mobile và WebKit deskto
 
 
 P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả rỗng có status riêng; chuẩn hóa địa danh Unicode NFKC/NFD, dấu và khoảng trắng; unit test Unicode và E2E tuyến trùng/viewport 390px trên Chromium + WebKit. Kết quả API chỉ hiển thị khi DTO v1 hợp lệ; không dùng fixture thay dữ liệu thật.
+
+
+## P4 — Hoàn thiện UI trước tích hợp API (21/12/2026)
+- [ ] Bản nháp đăng chuyến hiển thị sơ đồ ghế tham khảo theo bốn nhóm phương tiện: ô tô 4 chỗ, xe 7 chỗ, xe 16 chỗ và limousine 9 chỗ; số ghế khai thác không vượt sức chứa cấu hình.
+- [ ] Kiểm thử model cho từng sơ đồ, giới hạn sức chứa và dữ liệu loại xe không hợp lệ; E2E mobile 390px xác minh đổi loại xe, cập nhật số ghế, lỗi vượt sức chứa và không tràn ngang.
+- [ ] Giữ sơ đồ là minh họa UI, không phải dữ liệu xe/tồn ghế. Không gọi API, không lưu bản nháp, không đăng chuyến và không mở giao dịch.
+- [ ] Tiếp tục hoàn thiện màn hình lịch trình nhiều điểm, dashboard vai trò, chi tiết chuyến và sơ đồ ghế thực tế chỉ sau khi UI/contract độc lập đạt kiểm thử.
+
+
+## P4 — Hoàn thiện giao diện trước API (21/12/2026)
+- [ ] P4.1: tìm chuyến ba dịch vụ, kiểm tra loading/error/empty, validation và không hiển thị fixture như dữ liệu thật.
+- [ ] P4.2: chi tiết lịch trình, chọn đoạn đón/trả, sơ đồ ghế chỉ lấy từ DTO API đã xác minh; chưa có DTO thì hiển thị trạng thái chưa sẵn sàng.
+- [ ] P4.3–P4.4: nhiều điểm, thứ tự điểm, một chiều/khứ hồi, xe chiều về, bao xe và loại phương tiện; xác thực thời gian, giới hạn số điểm và sức chứa ở bản nháp.
+- [ ] P4.5–P4.8: khu vực hành khách, chủ hàng, tài xế/nhà xe và admin; trạng thái giấy tờ, đơn/chuyến và lịch sử phải gắn dữ liệu theo quyền máy chủ, giao diện khóa khi thiếu API.
+- [ ] P4.9–P4.10: Chromium/WebKit, viewport 390/768/1440, keyboard, screen reader, reduced motion, forced colors, static export và HTTP assets.
+- [ ] Không mở giao dịch, không giả dữ liệu, không triển khai demo công khai hoặc phát hành trước nghiệm thu.
+
+
+## Tiêu chí nghiệm thu P4.1–P4.10 (21/12/2026)
+- P4.1: chuyển đổi 3 dịch vụ; input đúng loại; loading/error/empty; kết quả chỉ từ DTO API thật và booking luôn khóa.
+- P4.2: thứ tự điểm dừng hợp lệ; chặng trả phải sau chặng đón; tồn ghế chỉ nhận từ DTO đúng chuyến/chặng; dữ liệu thiếu hoặc sai phải fail-closed.
+- P4.3–P4.4: tối đa 8 điểm trung gian không trùng; giờ đến sau giờ đi; ngày về sau hành trình đi; chọn xe chiều về hợp lệ; bao xe không tạo xác nhận giả.
+- P4.5–P4.8: dashboard hiển thị đúng role; không có dữ liệu thì trạng thái rỗng; giấy tờ private không tải trực tiếp từ client; mọi nút ghi bị khóa khi thiếu API.
+- P4.9: 390/768/1440px, Chromium và WebKit; keyboard, aria labels/live regions, focus-visible, reduced-motion và forced-colors; không tràn ngang.
+- P4.10: `next build` tạo static export; route gốc, CSS, JS, font và đường dẫn assets HTTP 200 qua static server; không có `/demo/` công khai.
+- Không coi unit test UI là bằng chứng nghiệp vụ production; chưa release v0.1.0 trước khi backend, RLS, concurrency và pháp lý đạt.
+
+
+## Cập nhật kiểm thử và nghiệm thu P4 — 21/12/2026 (UTC+7)
+- Đã xác minh Browser workflow lần đầu trên SHA `841fc91080cdea4d10849d610ebe435da16b19cd`: static export build thành công; 52 E2E pass, 8 E2E fail. Lỗi là dữ liệu ghế trong test không phù hợp loại xe 7 chỗ và test chọn nhầm nút điều hướng thay vì nút đăng chuyến trong panel. Không phải lỗi cài Chromium/WebKit.
+- Đã sửa test: cấu hình xe 16 chỗ/16 ghế cho ca 8 điểm dừng; scope nút đăng chuyến trong panel đăng chuyến. Kết quả rerun phải xác nhận trên SHA mới.
+- P4.2 UI: bổ sung trạng thái chưa chọn chặng, đang tải, không có DTO tồn ghế và DTO có danh sách rỗng; sơ đồ chỉ hiển thị khi dữ liệu đúng chuyến/chặng đã được decode. Không giữ chỗ.
+- P4.5 UI: bổ sung khu vực quản lý phương tiện và 4 loại hồ sơ (đăng ký xe, bảo hiểm, đăng kiểm, giấy phép lái xe), hiển thị rỗng và khóa upload/chỉnh sửa khi chưa có API. Chưa có vai trò nhà xe riêng trong mô hình tài khoản hiện tại.
+- P4.10: E2E static export kiểm tra HTTP 200, MIME CSS/JavaScript và nội dung asset không rỗng; cần Browser CI xác nhận.
+- Chỉ chuyển sang tích hợp API sau khi tất cả E2E Chromium/WebKit và frontend/backend/database CI đạt trên cùng head SHA, diff được rà soát và UI checklist được đóng. Chưa merge/deploy/release.
+
+
+
+## Kết quả nghiệm thu P4 — 21/12/2026 (UTC+7)
+- Head đã nghiệm thu: `302dcef053a76c990bcbee38740c68035c32fcea`.
+- CI frontend/backend/database: cả 3 job `success` trên cùng head (run `50840414893`).
+- Browser CI: `success` (run `50840414903`); 72/72 E2E pass trên Chromium desktop/mobile và WebKit desktop/mobile.
+- Static export: build thành công; E2E xác minh route gốc HTTP 200, stylesheet và script HTTP 200, MIME CSS/JavaScript đúng, body asset không rỗng.
+- Responsive: E2E 390/768/1440px; kiểm tra keyboard/focus-visible, reduced-motion và forced-colors.
+- Dashboard preview: bốn cấu trúc hành khách/chủ hàng/tài xế-nhà xe/quản trị, trạng thái rỗng và nút ghi bị khóa. Đây là preview không cấp quyền; role nhà xe riêng chưa có trong mô hình Auth.
+- P4.2: UI có chọn chặng, loading/empty, decode theo trip/from/to; unit test chặn sai chuyến/sai chặng và danh sách ghế rỗng. Chưa có dữ liệu ghế thật hoặc giữ chỗ.
+- UI gate P4.1–P4.10 đạt ở phạm vi UI/static export tự động. Chưa nghiệm thu thủ công screen reader, Safari trên thiết bị iOS thật, nghiệp vụ production, API/Auth/RLS, tài liệu private hoặc quyền nhà xe.
+- Chưa tích hợp API, chưa merge PR #76, chưa deploy, chưa phát hành. Chỉ bắt đầu API sau khi review diff và xác định role nhà xe/quyền giấy tờ.
+
+
+
+## Xác nhận cuối sau rà soát WebKit — 21/12/2026
+- Một lượt kiểm tra lại sau cập nhật tài liệu phát hiện race trong đổi điểm đi/đến trên WebKit desktop: event đổi chiều đọc state cũ nếu thao tác nhập sát nhau.
+- Đã đồng bộ ref tuyến ngay trong onChange, dùng ref hiện tại khi đổi chiều và gia cố E2E chờ hai trường cập nhật trước thao tác.
+- Head xác nhận sau sửa: 711c8ed1a52d066faa87e782b501f68d4db30874; CI frontend/backend/database pass (run 50841794900); Browser CI pass (run 50841794658), 72/72 E2E.
