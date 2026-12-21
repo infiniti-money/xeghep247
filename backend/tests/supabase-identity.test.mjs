@@ -16,20 +16,20 @@ test('xác minh token qua Supabase Auth và đọc role từ hồ sơ DB tin c�
  assert.ok(provider);
  const identity=await provider.verify('header.payload.signature-long-enough');
  assert.deepEqual(identity,{id});
- const profile=await provider.profile(id);
+ const profile=await provider.profile(id,'header.payload.signature-long-enough');
  assert.deepEqual(profile,{id,fullName:'Người dùng',role:'passenger',isVerified:true});
  assert.equal(calls[0].url,'https://test-project.supabase.co/auth/v1/user');
  assert.equal(calls[0].options.headers.Authorization,'Bearer header.payload.signature-long-enough');
- assert.equal(calls[1].options.headers.Authorization,'Bearer '+env.SUPABASE_SECRET_KEY);
+ assert.equal(calls[1].options.headers.Authorization,'Bearer header.payload.signature-long-enough');
  assert.equal(new URL(calls[1].url).searchParams.get('select'),'id,full_name,role,is_verified');
  assert.equal(calls[1].url.includes('phone'),false);
 });
 test('token sai, profile thiếu/trùng và payload sai không được xác thực',async()=>{
  const provider=createSupabaseIdentityProvider(env,async url=>String(url).includes('/auth/v1/user')?new Response(null,{status:401}):Response.json([]));
  assert.equal(await provider.verify('header.payload.signature-long-enough'),null);
- assert.equal(await provider.profile(id),null);
+ assert.equal(await provider.profile(id,'header.payload.signature-long-enough'),null);
  const duplicate=createSupabaseIdentityProvider(env,async url=>String(url).includes('/auth/v1/user')?Response.json({id}):Response.json([{id,full_name:'A',role:'admin',is_verified:true},{id,full_name:'B',role:'driver',is_verified:true}]));
- assert.equal(await duplicate.profile(id),null);
+ assert.equal(await duplicate.profile(id,'header.payload.signature-long-enough'),null);
 });
 test('lỗi mạng được đẩy lên authenticate để trả 503, không giả thành 401',async()=>{
  const provider=createSupabaseIdentityProvider(env,async()=>{throw Error('network')});
