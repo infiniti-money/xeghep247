@@ -10,9 +10,11 @@ test("public UI fails closed before backend integration",async()=>{
   assert.match(searchStatusMessage("unconfigured"),/Chưa cấu hình API tìm chuyến/);
   assert.match(searchStatusMessage("unsupported_response"),/chưa thể xác minh chuyến/i);
   assert.ok(page.includes('<button className="primary" disabled>Đăng chuyến'));
-  assert.ok(page.includes("<AccountPanel/>"));
+  assert.ok(page.includes("<AccountPanel provider={sessionProvider} base={apiBase}/>"));
+  assert.ok(page.includes("createSupabaseSessionProvider"));
+  assert.doesNotMatch(page,/SUPABASE_SECRET_KEY/);
   const account=readFileSync(new URL("../src/app/account-panel.tsx",import.meta.url),"utf8");
-  assert.ok(account.includes("disabled={!provider||!base||busy}"));
+  assert.ok(account.includes("disabled={!provider||!base||busy||(register&&provider.canRegister===false)}"));
   assert.doesNotMatch(page,/sample\.filter|setDrafts|Vai trò minh họa|Bận mẫu/);
   const query={service:"passenger",origin:"Hà Nội",destination:"Huế",date:"2027-01-01",quantity:"1"};
   assert.equal(await searchTrips(undefined,query,{fetcher:()=>assert.fail("unexpected network")}),"unconfigured");
