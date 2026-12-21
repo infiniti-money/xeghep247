@@ -8,6 +8,8 @@ Chỉ sử dụng gói miễn phí. Cloudflare Pages là ứng dụng chính th�
 - [ ] P5: kiểm thử RLS, đồng thời, bảo mật, CI/CD, triển khai; xác minh yêu cầu pháp lý/an toàn trước thương mại.
 - [ ] P6: phát hành v0.1.0 sau khi nghiệm thu đầu cuối.
 - [ ] P7: hoàn thiện từ phản hồi.
+P3/P4 (21/12/2026): API `/health` không còn trả `status: ok` khi cơ sở dữ liệu chưa cấu hình; trả `status: degraded`, `ready: false`, `database: not_configured`. Bổ sung hồi quy HTTP cho trạng thái này. Đây chỉ là health metadata, không phải readiness probe kết nối Supabase. Chờ CI trên nhánh sửa; chưa deploy.
+
 Mỗi lượt kiểm tra main/PR/CI trước, thực hiện mã nguồn thực tế, cập nhật lộ trình, chỉ hợp nhất khi CI đạt. Không để lộ thông tin bí mật, không kích hoạt dịch vụ trả phí, không tuyên bố triển khai chưa xác minh.
 
 P4: Chặn tìm chuyến giả, đăng chuyến và đăng nhập khi API chưa sẵn sàng; dữ liệu chuyến mẫu chỉ dùng trong kiểm thử. Giao diện chi tiết/ghế sẽ nối lại với dữ liệu API thật. Chờ CI và kiểm thử trình duyệt.
