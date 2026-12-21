@@ -105,3 +105,16 @@ P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả
 - P4.5 UI: bổ sung khu vực quản lý phương tiện và 4 loại hồ sơ (đăng ký xe, bảo hiểm, đăng kiểm, giấy phép lái xe), hiển thị rỗng và khóa upload/chỉnh sửa khi chưa có API. Chưa có vai trò nhà xe riêng trong mô hình tài khoản hiện tại.
 - P4.10: E2E static export kiểm tra HTTP 200, MIME CSS/JavaScript và nội dung asset không rỗng; cần Browser CI xác nhận.
 - Chỉ chuyển sang tích hợp API sau khi tất cả E2E Chromium/WebKit và frontend/backend/database CI đạt trên cùng head SHA, diff được rà soát và UI checklist được đóng. Chưa merge/deploy/release.
+
+
+
+## Kết quả nghiệm thu P4 — 21/12/2026 (UTC+7)
+- Head đã nghiệm thu: `302dcef053a76c990bcbee38740c68035c32fcea`.
+- CI frontend/backend/database: cả 3 job `success` trên cùng head (run `50840414893`).
+- Browser CI: `success` (run `50840414903`); 72/72 E2E pass trên Chromium desktop/mobile và WebKit desktop/mobile.
+- Static export: build thành công; E2E xác minh route gốc HTTP 200, stylesheet và script HTTP 200, MIME CSS/JavaScript đúng, body asset không rỗng.
+- Responsive: E2E 390/768/1440px; kiểm tra keyboard/focus-visible, reduced-motion và forced-colors.
+- Dashboard preview: bốn cấu trúc hành khách/chủ hàng/tài xế-nhà xe/quản trị, trạng thái rỗng và nút ghi bị khóa. Đây là preview không cấp quyền; role nhà xe riêng chưa có trong mô hình Auth.
+- P4.2: UI có chọn chặng, loading/empty, decode theo trip/from/to; unit test chặn sai chuyến/sai chặng và danh sách ghế rỗng. Chưa có dữ liệu ghế thật hoặc giữ chỗ.
+- UI gate P4.1–P4.10 đạt ở phạm vi UI/static export tự động. Chưa nghiệm thu thủ công screen reader, Safari trên thiết bị iOS thật, nghiệp vụ production, API/Auth/RLS, tài liệu private hoặc quyền nhà xe.
+- Chưa tích hợp API, chưa merge PR #76, chưa deploy, chưa phát hành. Chỉ bắt đầu API sau khi review diff và xác định role nhà xe/quyền giấy tờ.
