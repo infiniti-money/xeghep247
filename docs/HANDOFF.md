@@ -142,3 +142,13 @@
 - Hai phiên PostgreSQL độc lập cùng xác nhận hai đơn 70 kg / 1,5 m³ trên chuyến có tải 100 kg / 2 m³.
 - Kỳ vọng đúng một giao dịch thành công; tồn tải còn 30 kg / 0,5 m³, một đơn matched và một event cargo_matched.
 - Gắn script vào CI database; chỉ kiểm thử, không thay đổi nghiệp vụ hoặc dữ liệu production.
+
+
+## P4 — Bản nháp phương tiện và sơ đồ ghế (21/12/2026, UTC+7)
+- Repository: `infiniti-money/xeghep247`; nhánh `feat/p4-vehicle-layout-draft-20261221`; nền `main` SHA `33f40d5190d29998a544347afe50bfbd0c8ef92f`.
+- Phạm vi: bổ sung sơ đồ tham khảo cho ô tô 4 chỗ, xe 7 chỗ, xe 16 chỗ và limousine 9 chỗ; giới hạn số ghế khai thác theo loại xe; hiển thị bản xem trước có nhãn trợ năng trong biểu mẫu đăng chuyến.
+- Tệp: `frontend/src/app/vehicle-layout.mjs`, `frontend/src/app/trip-draft.mjs`, `frontend/src/app/trip-draft.d.mts`, `frontend/src/app/trip-draft-form.tsx`, `frontend/src/app/globals.css`, `frontend/tests/vehicle-layout.test.mjs`, `frontend/tests/trip-draft.test.mjs`, `frontend/e2e/vehicle-layout.spec.ts`.
+- Ràng buộc: sơ đồ là minh họa, không đại diện xe/tồn ghế thực; không tích hợp API, không lưu bản nháp, không tạo giao dịch hoặc triển khai production.
+- Kiểm thử được thêm: model sơ đồ bốn loại xe, giới hạn số ghế, loại xe không hợp lệ, E2E đổi limousine/9 ghế, từ chối 10 ghế và viewport 390px. Chưa chạy trong sandbox cục bộ; cần CI frontend/backend/database và Browser E2E trên đúng head SHA.
+- PR: tạo Draft sau khi kiểm tra diff; chỉ chuyển sẵn sàng khi CI và rà soát diff đạt. Không merge khi thiếu điều kiện.
+- Khôi phục: revert PR riêng nếu phát hiện hồi quy; không sửa lịch sử hoặc ghi đè main.
