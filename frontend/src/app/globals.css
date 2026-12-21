@@ -50,3 +50,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(forced-colors:active){.service.active,.bottom-nav button.current{outline:2px solid Highlight}.topbar,.bottom-nav{backdrop-filter:none;box-shadow:none}}
+
+.route-swap{justify-self:start;min-width:132px}
