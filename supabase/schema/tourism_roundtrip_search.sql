@@ -55,7 +55,7 @@ returns jsonb language sql stable security invoker set search_path=pg_catalog,pu
   and p_quantity=(select count(*) from public.available_trip_seats_v1(a.id,sa.lo,sa.hi) where available)
   and p_quantity=(select count(*) from public.available_trip_seats_v1(b.id,sb.lo,sb.hi) where available)))
 ;
-$;
+$$;
 revoke all on function public.search_tourism_roundtrip_v1(text,text,date,date,integer,boolean) from public,anon,authenticated;
 grant execute on function public.search_tourism_roundtrip_v1(text,text,date,date,integer,boolean) to service_role;
 commit;
