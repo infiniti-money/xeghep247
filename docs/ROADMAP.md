@@ -53,3 +53,11 @@ P4 (2026-12-21): Bổ sung kiểm tra đầu vào tìm chuyến trước khi g�
 
 
 P4 (2026-12-21): CI frontend của nhánh xác thực đầu vào tìm chuyến phát hiện regex ngày/giờ và chuẩn hóa Unicode bị escape kép, khiến truy vấn hợp lệ bị từ chối. Đã sửa regex trên nhánh PR; kiểm thử CI phải chạy lại trên SHA mới. Không merge khi chưa có đủ frontend/backend/database/browser PASS.
+
+
+## Kiểm toán trạng thái — 21/12/2026 17:55 UTC+7
+- Main `8b726b1a67e75061fe4a452d008e0d5f70380125`: CI #160, browser #74 và GitHub Pages docs #48 đã hoàn tất thành công trên đúng SHA.
+- PR #54 CI/browser thành công trên head `2852bf1a229b734da076bfedde1fc4d01f400690`, nhưng base cũ và GitHub báo dirty/non-mergeable; cần cập nhật nền và chạy lại.
+- PR #56 chưa có CI được xác minh trên head `ba72f0d4a57e8c0ff32bb0d2d9342e8fd0d98dab`, base cũ và dirty/non-mergeable; chưa merge.
+- Branch protection của main hiện tắt theo metadata GitHub; không tự thay đổi chính sách. Không merge nếu thiếu CI đúng SHA và điều kiện review.
+- Chưa xác minh Cloudflare Pages, Workers, Supabase hosted; không mở giao dịch hoặc phát hành thương mại.
