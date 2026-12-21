@@ -10,7 +10,7 @@ alter table public.trip_public_stops enable row level security;
 revoke all on public.trip_public_stops from public,anon,authenticated;
 grant select,insert,update,delete on public.trip_public_stops to service_role;
 create function public.trip_detail_v1(p_trip uuid)
-returns jsonb language sql stable security invoker set search_path=pg_catalog,public as $
+returns jsonb language sql stable security invoker set search_path=pg_catalog,public as $$
  select jsonb_build_object(
   'version',1,'id',t.id,'service',t.service_type,
   'stops',jsonb_agg(jsonb_build_object(
@@ -36,7 +36,7 @@ returns jsonb language sql stable security invoker set search_path=pg_catalog,pu
   and last_stop.place_id=pub.destination_place_id)
  group by t.id,t.service_type
  having count(*) between 2 and 100;
-$;
+$$;
 revoke all on function public.trip_detail_v1(uuid) from public,anon,authenticated;
 grant execute on function public.trip_detail_v1(uuid) to service_role;
 -- Ghế chỉ có thể chọn từ sơ đồ xe và inventory của chuyến đã công bố.
