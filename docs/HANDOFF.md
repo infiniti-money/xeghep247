@@ -182,3 +182,18 @@
 - Đã tăng cường static-export E2E: root 200, stylesheet/script có MIME CSS/JavaScript và body không rỗng.
 - Các commit sửa UI/test tiếp tục chạy CI tự động trên head mới; chưa xác nhận Browser workflow mới pass. Không merge, không tích hợp API, không deploy, không release.
 - Giới hạn cần ghi nhận: model hiện tại chỉ có role driver, chưa có role nhà xe riêng. Không cấp quyền nhà xe bằng suy đoán; cần quyết định mô hình role và API phân quyền trước tích hợp.
+
+
+
+## Bàn giao kết quả P4 — 21/12/2026 (UTC+7)
+- Head kiểm thử: `302dcef053a76c990bcbee38740c68035c32fcea`.
+- CI run `50840414893`: frontend, backend, database đều `success`.
+- Browser run `50840414903`: `success`; 72/72 E2E pass trên Chromium desktop/mobile và WebKit desktop/mobile.
+- Static export build pass; E2E xác minh root HTTP 200, CSS/JS HTTP 200, MIME đúng và body asset không rỗng.
+- Responsive 390/768/1440px; forced-colors, reduced-motion, keyboard/focus-visible pass.
+- Dashboard preview bốn vai trò: hành khách, chủ hàng, tài xế/nhà xe, quản trị; dữ liệu rỗng, không cấp quyền, thao tác ghi bị khóa. Mô hình tài khoản hiện chỉ có role driver, chưa có role nhà xe độc lập.
+- Trip detail/seat map: chọn đoạn theo thứ tự, trạng thái chưa chọn/loading/empty, danh sách ghế rỗng và DTO sai chuyến/sai chặng được kiểm tra; không giữ chỗ hoặc sinh dữ liệu giả.
+- E2E ban đầu 52 pass/8 fail đã được sửa: cấu hình số ghế test không khớp xe mặc định và locator nhầm nút điều hướng. Kết quả cuối 72/72 pass.
+- PR #76 vẫn Draft; chưa merge. Chưa tích hợp API, chưa deploy Cloudflare Pages, chưa release.
+- UI gate P4.1–P4.10 đạt trong phạm vi test tự động. Còn kiểm thử screen reader/WCAG thủ công, Safari trên thiết bị iOS thật, Auth/RLS, API thật, quyền nhà xe và tài liệu private.
+- Bước tiếp theo sau khi chủ dự án duyệt UI: thiết kế role nhà xe và policy tài liệu; sau đó mới nối API đọc lịch trình/tồn ghế và dashboard. Không mở giao dịch cho đến khi concurrency/RLS được nghiệm thu.
