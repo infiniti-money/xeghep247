@@ -169,3 +169,16 @@
 - Dashboard theo vai trò bổ sung các khu vực hành khách, chủ hàng, tài xế/nhà xe và admin. Các thẻ danh sách/giấy tờ/lịch sử chỉ thể hiện trạng thái chưa có API và khóa thao tác; không sinh dữ liệu.
 - E2E bổ sung kiểm tra luồng du lịch nhiều điểm/khứ hồi/xe chiều về, chuyển đổi 3 dịch vụ và responsive desktop/mobile. Cần xác minh CI sau các commit mới.
 - P4.2 vẫn dùng dữ liệu lịch trình/tồn ghế do API trả về; khi thiếu dữ liệu chi tiết thì không hiển thị ghế mẫu. Không tích hợp API trong lượt này.
+
+
+
+## Tiến độ tiếp theo P4 — 21/12/2026 (UTC+7)
+- Browser workflow #124 (run `50837193580`) trên SHA `841fc91080cdea4d10849d610ebe435da16b19cd`: static export build pass; 52 E2E pass, 8 fail.
+- Nguyên nhân 8 fail đã khoanh vùng: hai test độc lập × bốn browser projects. Test điểm dừng dùng 100 ghế nhưng xe mặc định chỉ 7 chỗ; test du lịch kiểm tra nút nav “Đăng chuyến” thay vì nút submit trong panel. Không có lỗi cài Chromium/WebKit.
+- Đã sửa hai test để dùng xe 16 chỗ/16 ghế và scope đúng nút submit. Rerun lần đầu đã được kích hoạt; kết quả phải được kiểm tra trước khi chốt.
+- Đã cập nhật TripDetailPanel: trạng thái chọn chặng, tải tồn ghế, DTO không hợp lệ/không có dữ liệu, danh sách ghế rỗng; chú giải ghế còn chỗ/đã có người/đang chọn; không giữ chỗ.
+- Đã cập nhật DashboardPanel cho tài xế: khu vực quản lý phương tiện và hồ sơ đăng ký xe, bảo hiểm, đăng kiểm, giấy phép lái xe; dữ liệu chưa có API hiển thị rỗng, upload/chỉnh sửa khóa.
+- Đã bổ sung CSS responsive cho sơ đồ ghế và thẻ phương tiện/giấy tờ.
+- Đã tăng cường static-export E2E: root 200, stylesheet/script có MIME CSS/JavaScript và body không rỗng.
+- Các commit sửa UI/test tiếp tục chạy CI tự động trên head mới; chưa xác nhận Browser workflow mới pass. Không merge, không tích hợp API, không deploy, không release.
+- Giới hạn cần ghi nhận: model hiện tại chỉ có role driver, chưa có role nhà xe riêng. Không cấp quyền nhà xe bằng suy đoán; cần quyết định mô hình role và API phân quyền trước tích hợp.
