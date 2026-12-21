@@ -13,8 +13,11 @@ insert into trip_public_stops select t.id,s.n,case when s.n=1 then '30000000-000
 insert into seat_layouts values ('10000000-0000-0000-0000-000000000071','A1',1,1),('10000000-0000-0000-0000-000000000071','A2',1,2);
 insert into trip_seats select id,code from trips cross join (values('A1'),('A2')) s(code) where id in ('20000000-0000-0000-0000-000000000071','20000000-0000-0000-0000-000000000072');
 insert into tourism_itineraries(trip_id,title,return_trip_id) values ('20000000-0000-0000-0000-000000000071','Khứ hồi','20000000-0000-0000-0000-000000000072');
-do $$declare a uuid:='20000000-0000-0000-0000-000000000071'; b uuid:='20000000-0000-0000-0000-000000000072'; passenger uuid:='00000000-0000-0000-0000-000000000072'; booking uuid:='40000000-0000-0000-0000-000000000071'; d date:=((now()+interval '2 days') at time zone 'Asia/Ho_Chi_Minh')::date;
+do $$declare a uuid:='20000000-0000-0000-0000-000000000071'; b uuid:='20000000-0000-0000-0000-000000000072'; passenger uuid:='00000000-0000-0000-0000-000000000072'; booking uuid:='40000000-0000-0000-0000-000000000071'; d date:=((now()+interval '2 days') at time zone 'Asia/Ho_Chi_Minh')::date; detail jsonb;
 begin
+ d:=trip_detail_v1(a);
+ if d->>'version'<>'1' or jsonb_array_length(d->'stops')<>3 then raise exception 'Thiếu chi tiết chuyến công khai';end if;
+ if d->'stops'->0->>'place'<>'A' or d::text like '%Địa chỉ riêng%' then raise exception 'Lộ địa chỉ riêng hoặc sai điểm dừng';end if;
  if not tourism_roundtrip_available_v1(a,d,2,true) then raise exception 'Khứ hồi trống';end if;
  if tourism_roundtrip_available_v1(a,d+1,1,false) then raise exception 'Sai ngày về';end if;
  insert into passenger_bookings(id,passenger_id,trip_id,service_type,from_stop,to_stop,seats,price_vnd) values(booking,passenger,b,'tourism',0,1,1,100000);
