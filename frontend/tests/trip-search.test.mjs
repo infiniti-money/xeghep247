@@ -71,3 +71,27 @@ test("hết thời hạn khi đọc JSON được phân loại là lỗi kết n
  })});
  assert.equal(result,"error");
 });
+
+test("kiểm tra đầu vào trước mạng: ngày lịch, địa điểm tương đương và giới hạn hành khách",async()=>{
+ const fetcher=()=>assert.fail("không được gọi mạng khi đầu vào sai");
+ for(const bad of [
+  {...query,date:"2027-02-29"},
+  {...query,origin:"  Hà Nội ",destination:"ha noi"},
+  {...query,origin:"x".repeat(161)},
+  {...query,quantity:"1.5"},
+  {...query,quantity:"17"},
+  {...query,service:"unknown"},
+  {...query,volume:"0.1"}
+ ]) assert.equal(await searchTrips("https://api.example",bad,{fetcher}),"invalid");
+});
+test("kiểm tra hàng hóa và ngày về du lịch theo giới hạn nghiệp vụ",async()=>{
+ const fetcher=()=>assert.fail("không được gọi mạng khi đầu vào sai");
+ for(const bad of [
+  {...query,service:"cargo",quantity:"0.01",volume:"1"},
+  {...query,service:"cargo",quantity:"10001",volume:"1"},
+  {...query,service:"cargo",quantity:"10",volume:"0"},
+  {...query,service:"tourism",returnDate:"2026-12-31"}
+ ]) assert.equal(await searchTrips("https://api.example",bad,{fetcher}),"invalid");
+ assert.equal(await searchTrips("https://api.example",{...query,service:"tourism",returnDate:"2027-01-02"},{fetcher:async()=>new Response(null,{status:503})}),"unavailable");
+ assert.equal(await searchTrips("https://api.example",{...query,service:"cargo",quantity:"10",volume:"0.5"},{fetcher:async()=>new Response(null,{status:503})}),"unavailable");
+});
