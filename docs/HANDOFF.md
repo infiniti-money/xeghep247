@@ -55,3 +55,13 @@
 - Phạm vi an toàn: chỉ thay đổi UX tìm chuyến, không gửi giao dịch, không thêm fixture production, không bật API/secret hoặc triển khai.
 - Chờ CI đúng head SHA và review trước khi merge.
 - Tiếp theo: nối API search chỉ sau khi có Supabase RPC và danh mục địa danh công khai được nghiệm thu; hỗ trợ khứ hồi chỉ khi truy vấn hai chiều nguyên tử đã có.
+
+
+## Phiên P4 — Chuẩn hóa địa danh tìm chuyến (21/12/2026, UTC+7)
+- Repository: `infiniti-money/xeghep247`; nhánh `fix/p4-chuan-hoa-dia-danh-tim-chuyen`; nền `a3773c960176ac5e8962055ffd73718a22d35f3c`.
+- Thay đổi: tách `normalizePlaceName` thành module dùng chung; chuẩn hóa NFKC/NFD, dấu tiếng Việt, chữ hoa/thường và khoảng trắng Unicode trước khi chặn điểm đi/đến trùng nhau. Chuỗi nhập gốc không bị sửa.
+- Kiểm thử mới: `frontend/tests/route-normalize.test.mjs` bao phủ hoa/thường, dấu, NBSP, nhiều khoảng trắng, dạng Unicode tổ hợp và giá trị không phải chuỗi.
+- Tệp: `frontend/src/app/page.tsx`, `frontend/src/app/route-normalize.mjs`, `frontend/src/app/route-normalize.d.mts`, `frontend/tests/route-normalize.test.mjs`, `docs/ROADMAP.md`, `docs/HANDOFF.md`.
+- Commit nhánh gần nhất trước khi cập nhật tài liệu: `cafd2b3ff1ec41c96db50fb38cf614533b590275`; CI chưa chạy/được xác minh trên head cuối cùng.
+- Không thay API, auth, dữ liệu, giao dịch, secrets hoặc cấu hình triển khai. Không merge trước khi CI đúng head SHA đạt và review bắt buộc được đáp ứng.
+- Khôi phục: revert PR/merge commit riêng nếu có hồi quy; không force-push.
