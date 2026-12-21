@@ -43,12 +43,12 @@ test('không chấp nhận khứ hồi thiếu xe về, trùng ID hoặc về tr
 });
 
 test('tìm du lịch khứ hồi gọi RPC riêng và kiểm tra cả hai chuyến',async()=>{
- const query={service:'tourism',origin:'Hà Nội',destination:'Huế',date:'2027-01-01',returnDate:'2027-01-03',quantity:2};
+ const query={service:'tourism',origin:'Hà Nội',destination:'Huế',date:'2027-01-01',returnDate:'2027-01-03',quantity:2,charter:true};
  const outbound={id:'20000000-0000-0000-0000-000000000011',service:'tourism',departureTime:'2027-01-01T01:00:00Z',arrivalTime:'2027-01-01T03:00:00Z',vehicleType:'limousine',stops:[{index:0,name:'Hà Nội'},{index:1,name:'Ninh Bình'}]};
  const back={id:'20000000-0000-0000-0000-000000000012',service:'tourism',departureTime:'2027-01-03T01:00:00Z',arrivalTime:'2027-01-03T03:00:00Z',vehicleType:'limousine',stops:[{index:0,name:'Huế'},{index:1,name:'Hà Nội'}]};
  const got=await lookupTrips(query,env,async(url,opts)=>{
   assert.equal(url.pathname,'/rest/v1/rpc/search_tourism_roundtrip_v1');
-  assert.deepEqual(JSON.parse(opts.body),{p_origin:'Hà Nội',p_destination:'Huế',p_date:'2027-01-01',p_return_date:'2027-01-03',p_quantity:2});
+  assert.deepEqual(JSON.parse(opts.body),{p_origin:'Hà Nội',p_destination:'Huế',p_date:'2027-01-01',p_return_date:'2027-01-03',p_quantity:2,p_charter:true});
   return Response.json({version:1,trips:[{...outbound,returnTrip:back,phone:'private'}]});
  });
  assert.deepEqual(got,{version:1,trips:[{...outbound,returnTrip:back}]});
