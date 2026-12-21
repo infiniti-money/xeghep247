@@ -34,7 +34,9 @@ export function createSupabaseIdentityProvider(env:SupabaseIdentityEnv,fetcher:t
    url.searchParams.set('select','id,full_name,role,is_verified');
    url.searchParams.set('id','eq.'+id);
    const response=await request(url,token);
-   if(response.status!==200||!response.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new Error('supabase_profile_unavailable');
+   // Token có thể bị thu hồi giữa bước /auth/v1/user và đọc hồ sơ; đây là danh tính không còn hợp lệ, không phải lỗi hệ thống.
+   if(response.status===401||response.status===403)return null;
+   if(response.status!==200||!/^application\\/json(?:\\s*;|$)/i.test(response.headers.get('content-type')??''))throw new Error('supabase_profile_unavailable');
    const body:unknown=await response.json();
    if(!Array.isArray(body)||body.length!==1)return null;
    const row=body[0] as {id?:unknown;full_name?:unknown;role?:unknown;is_verified?:unknown};
