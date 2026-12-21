@@ -5,6 +5,6 @@ test("P4: báo lỗi tuyến trùng theo Unicode và không tràn ngang ở mobi
  await page.getByLabel("Điểm đến / trả hàng").fill("Ha Noi");
  await page.getByLabel("Ngày đi").fill("2027-01-01");
  await page.getByRole("button",{name:/Tìm chuyến/}).click();
- await expect(page.getByRole("alert")).toContainText("Vui lòng nhập hai địa điểm khác nhau.");
+ await expect(page.locator("#search-error")).toContainText("Vui lòng nhập hai địa điểm khác nhau.");
  const widths=await page.locator("html").evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));expect(widths.scroll).toBeLessThanOrEqual(widths.client);
 });
