@@ -152,3 +152,12 @@
 - Kiểm thử được thêm: model sơ đồ bốn loại xe, giới hạn số ghế, loại xe không hợp lệ, E2E đổi limousine/9 ghế, từ chối 10 ghế và viewport 390px. Chưa chạy trong sandbox cục bộ; cần CI frontend/backend/database và Browser E2E trên đúng head SHA.
 - PR: tạo Draft sau khi kiểm tra diff; chỉ chuyển sẵn sàng khi CI và rà soát diff đạt. Không merge khi thiếu điều kiện.
 - Khôi phục: revert PR riêng nếu phát hiện hồi quy; không sửa lịch sử hoặc ghi đè main.
+
+
+## P4.2–P4.8 — Hoàn thiện UI trước API (21/12/2026, UTC+7)
+- PR đang tiếp tục: #76, nhánh `feat/p4-vehicle-layout-draft-20261221`, head tại thời điểm bắt đầu `fe43758a6c9cc18bcd021e2421835c3a956e996d`.
+- Log CI xác nhận 68/68 unit test pass; build TypeScript thất bại do thiếu declaration cho `vehicle-layout.mjs` (callback `rows.map` implicit any). Browser build gặp cùng lỗi.
+- Bản sửa: thêm khai báo kiểu `vehicle-layout.d.mts`; mở rộng bản nháp du lịch có loại xe chiều về; kiểm tra loại xe chiều về hợp lệ; mở rộng khu vực quản lý theo vai trò cho hành khách/chủ hàng/tài xế-nhà xe/admin, tất cả hành động dữ liệu chưa kết nối đều khóa.
+- Phạm vi P4.2: chi tiết chuyến và chọn ghế theo đoạn tiếp tục chỉ dùng DTO API đã xác minh; không có dữ liệu thì hiển thị chưa sẵn sàng, không tạo ghế giả.
+- P4.9/P4.10: cần CI Chromium/WebKit và static export/HTTP smoke trên head mới; chưa tuyên bố nghiệm thu.
+- Không tích hợp API, không dùng dữ liệu fixture làm production, không mở giao dịch hoặc deploy.
