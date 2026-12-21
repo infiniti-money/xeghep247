@@ -126,3 +126,14 @@
 - Chuẩn hóa địa danh UI theo Unicode NFKC/NFD, dấu tiếng Việt và khoảng trắng Unicode; không sửa chuỗi người dùng nhập.
 - Unit test Unicode và E2E tuyến trùng/viewport 390px; workflow main hiện chạy Chromium/WebKit desktop + mobile.
 - Không bật production hoặc giao dịch; API search cần Supabase RPC/danh mục công khai được nghiệm thu.
+
+
+## P4 — Siết hợp đồng DTO điểm dừng tour (21/12/2026, UTC+7)
+- Tiếp tục trên PR #74, nhánh `feat/p4-tourism-roundtrip-rpc-20261221`, nền main `33f40d5190d29998a544347afe50bfbd0c8ef92f`.
+- Commit mã: `9ddc42d9c35f1b966f95bf2cace077faac5ed791`; commit kiểm thử: `313c35d3dc0fc3e8c35d1ad76822afa2782c8036`.
+- Backend chỉ chấp nhận chỉ mục điểm dừng liên tục đúng thứ tự từ 0, nhãn không rỗng; loại bỏ khoảng trắng thừa trước khi trả DTO. Không thay đổi dữ liệu hoặc RPC production.
+- Loại bỏ hai khối kiểm thử du lịch bị lặp trong file test; bổ sung ca sai thứ tự, trùng chỉ mục, thiếu chỉ mục, nhãn rỗng và chuẩn hóa nhãn.
+- CI run `50829722826` đang queued; Browser E2E run `50829722807` đang in_progress trên SHA mới nhất `313c35d3dc0fc3e8c35d1ad76822afa2782c8036`. Hai workflow trước đó trên SHA `ee807ad5c088e0d5493c490857fa1809e63620c3` đều success nhưng không thay thế kiểm tra SHA mới.
+- PR #74 chưa merge; cần đợi cả CI và Browser E2E hoàn tất trên đúng head, xác minh review/branch rules và trạng thái main trước khi merge.
+- Không migration Supabase hosted, không bật tìm kiếm/đặt chỗ production, không triển khai hoặc phát hành.
+- Tiếp theo: theo dõi hai run mới; nếu đạt, đánh giá PR #74 và chạy CI main sau merge khi được GitHub cho phép. Sau đó tiếp tục P4 API thật/Auth/RLS và tồn ghế theo chặng.
