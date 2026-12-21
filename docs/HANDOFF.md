@@ -126,3 +126,12 @@
 - Chuẩn hóa địa danh UI theo Unicode NFKC/NFD, dấu tiếng Việt và khoảng trắng Unicode; không sửa chuỗi người dùng nhập.
 - Unit test Unicode và E2E tuyến trùng/viewport 390px; workflow main hiện chạy Chromium/WebKit desktop + mobile.
 - Không bật production hoặc giao dịch; API search cần Supabase RPC/danh mục công khai được nghiệm thu.
+
+
+## P2 — Kiểm thử đồng thời xác nhận ghép hàng (21/12/2026)
+- Nền main: 785c3969dfb7f16c3ce5116292ac4ac4174b67f8.
+- Nhánh: test/p2-cargo-concurrent-confirm-20261221.
+- Bổ sung `supabase/tests/cargo_concurrency.sh`: hai phiên PostgreSQL độc lập cùng xác nhận hai đơn 70 kg / 1,5 m³ trên một chuyến chỉ còn 100 kg / 2 m³.
+- Kỳ vọng đúng một giao dịch thành công; tồn tải sau giao dịch phải là 30 kg / 0,5 m³, chỉ một đơn matched và một event cargo_matched.
+- Gắn bài test vào CI database sau khi chạy schema và trước kiểm thử ghế.
+- Không thay đổi nghiệp vụ hoặc dữ liệu production; cần CI xác nhận trên đúng SHA.
