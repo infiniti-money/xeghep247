@@ -111,3 +111,10 @@
 - Chưa chạy test cục bộ trong môi trường connector; cần CI frontend/backend/database và Browser E2E trên đúng head SHA. Không kết luận PASS, không merge trước khi checks đạt.
 - Không thay đổi API/Auth/RLS/database, không dùng fixture production, không gửi giao dịch và không triển khai.
 - Khôi phục: revert PR nếu E2E hoặc accessibility regression phát hiện lỗi.
+
+
+## P5 — WebKit E2E trên main mới (21/12/2026)
+- Nền: abc6c63b92c69a75dc9c9d09170e4672c2ea22d2; nhánh: test/p5-webkit-e2e-current-main-20261221.
+- Bổ sung project WebKit desktop và iPhone 13 mô phỏng, giữ nguyên Chromium desktop/mobile.
+- Cài browser binary bằng Playwright, không gọi apt --with-deps (đã từng lỗi HTTP 403 từ kho Microsoft).
+- Chờ CI và E2E trên đúng SHA. WebKit mô phỏng không thay thế Safari/iOS thiết bị thật.
