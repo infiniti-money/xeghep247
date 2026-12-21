@@ -55,5 +55,5 @@ returns jsonb language sql stable security invoker set search_path=pg_catalog,pu
  order by a.departure_time,a.id limit 100;
 $$;
 revoke all on function public.search_tourism_roundtrip_v1(text,text,date,date,integer,boolean) from public,anon,authenticated;
-grant execute on function public.search_tourism_roundtrip_v1(text,text,date,date,integer) to service_role;
+grant execute on function public.search_tourism_roundtrip_v1(text,text,date,date,integer,boolean) to service_role;
 commit;
