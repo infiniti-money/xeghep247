@@ -41,6 +41,7 @@ export default function Home(){
  <section className="panel"><h2>Tìm chuyến phù hợp</h2><form onSubmit={search} className="form-grid">
  <label>Điểm đón / lấy hàng<input required value={origin} onChange={e=>{setOrigin(e.target.value);reset()}} placeholder="Ví dụ: Hà Nội"/></label>
  <label>Điểm đến / trả hàng<input required value={destination} onChange={e=>{setDestination(e.target.value);reset()}} placeholder="Ví dụ: Hưng Yên"/></label>
+ <button type="button" className="secondary full route-swap" aria-label="Đổi điểm đi và điểm đến" onClick={()=>{const nextOrigin=destination;setDestination(origin);setOrigin(nextOrigin);reset();}}>⇄ Đổi chiều</button>
  <label>Ngày đi<input required type="date" value={date} onChange={e=>{setDate(e.target.value);reset()}}/></label>
  <label>{mode==="cargo"?"Khối lượng (kg)":"Số hành khách"}<input required type="number" min={mode==="cargo"?0.1:1} max={mode==="cargo"?10000:16} step={mode==="cargo"?0.1:1} value={quantity} onChange={e=>{setQuantity(e.target.value);reset()}}/></label>
  {mode==="cargo"&&<label>Thể tích (m³)<input required type="number" min="0.01" max="100000" step="0.01" value={volume} onChange={e=>{setVolume(e.target.value);reset()}}/></label>}
