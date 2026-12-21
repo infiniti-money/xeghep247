@@ -1,5 +1,5 @@
 // Chỉ chấp nhận hợp đồng phiên bản 1; không đưa địa chỉ, tọa độ hoặc thông tin tài xế vào UI.
-function parseResults(body, service) {
+function parseResults(body, service, expectsReturn) {
   if (!body || body.version !== 1 || !Array.isArray(body.trips) || body.trips.length > 100) return null;
   const ids = new Set(), trips = [];
   for (const item of body.trips) {
@@ -7,7 +7,17 @@ function parseResults(body, service) {
     const timestamp = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().replace(".000Z","Z") === value;
     if (!timestamp(item.departureTime) || !timestamp(item.arrivalTime) || Date.parse(item.arrivalTime) <= Date.parse(item.departureTime)) return null;
     ids.add(item.id.toLowerCase());
-    trips.push({id:item.id, service:item.service, departureTime:item.departureTime, arrivalTime:item.arrivalTime});
+    const trip={id:item.id, service:item.service, departureTime:item.departureTime, arrivalTime:item.arrivalTime};
+    if(expectsReturn){
+      const back=item.returnTrip;
+      if(!back||typeof back.id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(back.id)||ids.has(back.id.toLowerCase())||back.service!=="tourism"||!timestamp(back.departureTime)||!timestamp(back.arrivalTime)||Date.parse(back.arrivalTime)<=Date.parse(back.departureTime)||Date.parse(back.departureTime)<Date.parse(item.arrivalTime))return null;
+      const safeStops=stops=>Array.isArray(stops)&&stops.length<=10&&stops.every(s=>s&&Number.isInteger(s.index)&&s.index>=0&&typeof s.name==="string"&&s.name.trim()&&s.name.length<=120);
+      if(typeof item.vehicleType!=="string"||item.vehicleType.length>40||!safeStops(item.stops)||typeof back.vehicleType!=="string"||back.vehicleType.length>40||!safeStops(back.stops))return null;
+      ids.add(back.id.toLowerCase());
+      trip.vehicleType=item.vehicleType;trip.stops=item.stops;
+      trip.returnTrip={id:back.id,service:"tourism",departureTime:back.departureTime,arrivalTime:back.arrivalTime,vehicleType:back.vehicleType,stops:back.stops};
+    }else if(item.returnTrip!==undefined)return null;
+    trips.push(trip);
   }
   return {status:"success", trips};
 }
@@ -63,7 +73,7 @@ export async function searchTrips(base, query, {fetcher=fetch, timeoutMs=5000, s
     try { body=await response.json(); } catch { return signal?.aborted?"cancelled":controller.signal.aborted?"error":"unsupported_response"; }
     if(signal?.aborted) return "cancelled";
     if(controller.signal.aborted) return "error";
-    return parseResults(body,query.service) ?? "unsupported_response";
+    return parseResults(body,query.service,query.returnDate!=null) ?? "unsupported_response";
   } catch {return signal?.aborted?"cancelled":"error";}
   finally {clearTimeout(timer);signal?.removeEventListener("abort",abort);}
 }
