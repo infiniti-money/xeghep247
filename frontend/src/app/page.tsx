@@ -11,10 +11,13 @@ import CargoDraftForm from "./cargo-draft-form";
 import AccountPanel from "./account-panel";
 import TripDetailPanel from "./trip-detail-panel";
 import DriverWorkspacePreview from "./driver-workspace-preview";
+import {createSupabaseSessionProvider} from "./supabase-session.mjs";
 type Mode="passenger"|"cargo"|"tourism";
 type View="home"|"activity"|"driver"|"account";
 const modes:{id:Mode;title:string;desc:string;icon:string}[]=[{id:"passenger",title:"Xe ghép",desc:"Đi chung, đưa đón tận nơi",icon:"🚗"},{id:"cargo",title:"Gửi hàng",desc:"Ghép hàng dọc tuyến",icon:"📦"},{id:"tourism",title:"Ghế du lịch",desc:"Ghép đoàn, limousine",icon:"🚌"}];
 const nav:{id:View;label:string;icon:string}[]=[{id:"home",label:"Trang chủ",icon:"⌂"},{id:"activity",label:"Chuyến của tôi",icon:"▤"},{id:"driver",label:"Đăng chuyến",icon:"＋"},{id:"account",label:"Tài khoản",icon:"◎"}];
+const sessionProvider=createSupabaseSessionProvider({NEXT_PUBLIC_SUPABASE_URL:process.env.NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,NEXT_PUBLIC_SUPABASE_ANON_KEY:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY});
+const apiBase=process.env.NEXT_PUBLIC_API_URL;
 export default function Home(){
  const [mode,setMode]=useState<Mode>("passenger"),[view,setView]=useState<View>("home");
  const [origin,setOrigin]=useState(""),[destination,setDestination]=useState(""),[date,setDate]=useState(""),[quantity,setQuantity]=useState("1"),[volume,setVolume]=useState("0.1"),[round,setRound]=useState(false),[returnDate,setReturnDate]=useState("");
@@ -60,7 +63,7 @@ export default function Home(){
  <section className="panel"><h2>Khám phá dịch vụ</h2><div className="feature-grid">{["Xe tiện chuyến","Bao xe riêng","Gửi hàng liên tỉnh","Ghép đoàn du lịch","Xe chiều về","Đưa đón sân bay"].map(x=><span key={x}>{x}</span>)}</div></section></>}
  {view==="activity"&&<section className="panel"><h1>Chuyến của tôi</h1><p>Đăng nhập khi hệ thống xác thực sẵn sàng để xem lịch sử chuyến.</p></section>}
  {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><DriverWorkspacePreview/><TripDraftForm/><button className="primary" disabled>Đăng chuyến</button></section>}
- {view==="account"&&<AccountPanel/>}
+ {view==="account"&&<AccountPanel provider={sessionProvider} base={apiBase}/>}
  <div id={message?"search-error":undefined} role={message?"alert":"status"} aria-live={message?"assertive":"polite"} aria-atomic="true">{message&&<p className="notice">{message}</p>}</div>
  <footer>XeGhép247 · Hệ thống đang phát triển · Chưa nhận giao dịch.</footer></main>
  <nav className="bottom-nav" aria-label="Điều hướng chính">{nav.map(n=><button key={n.id} aria-current={view===n.id?"page":undefined} className={view===n.id?"current":""} onClick={()=>go(n.id)}><span aria-hidden="true">{n.icon}</span><small>{n.label}</small></button>)}</nav></div>
