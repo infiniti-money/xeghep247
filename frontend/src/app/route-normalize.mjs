@@ -4,9 +4,9 @@ export function normalizePlaceName(value) {
   return value
     .normalize("NFKC")
     .normalize("NFD")
-    .replace(/\\p{M}/gu, "")
+    .replace(/\p{M}/gu, "")
     .replace(/[đĐ]/g, character => character === "Đ" ? "D" : "d")
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .trim()
     .toLocaleLowerCase("vi-VN");
 }
