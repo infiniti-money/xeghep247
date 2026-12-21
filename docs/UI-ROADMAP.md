@@ -16,3 +16,10 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 - [ ] Bản nháp đăng hàng riêng, khung giờ lấy hàng, kg/m³, loại hàng, kiểm tra tại chỗ và E2E. Không lưu/gửi hoặc tự định giá; chờ CI mới.
 
 - [ ] P4 — biểu mẫu bản nháp chuyến: gắn aria-invalid và aria-describedby cho tất cả nhóm lỗi dịch vụ/tuyến/thời gian/sức chứa/loại hành trình/chiều về/điểm trung gian; vùng kết quả dùng role=status và aria-atomic. E2E mobile kiểm tra lỗi địa danh được trình đọc màn hình liên kết đúng trường và được xóa sau khi sửa. Chờ CI; không gửi dữ liệu hoặc mở đăng chuyến thật.
+
+
+## P4 — Sơ đồ phương tiện trong bản nháp (21/12/2026)
+- [ ] Bản nháp chuyến khách/du lịch chọn loại xe 4 chỗ, 7 chỗ, 16 chỗ hoặc limousine 9 chỗ; tự đặt số ghế tối đa theo loại xe và cho phép khai báo số ghế khai thác thấp hơn.
+- [ ] Sơ đồ ghế chỉ minh họa bố trí, có nhãn trợ năng, không thể chọn/giữ ghế và không được hiểu là tồn ghế thực.
+- [ ] Unit test giới hạn sức chứa và E2E mobile 390px; xác minh loại xe, số ghế và layout đồng bộ, không tràn ngang.
+- [ ] Không dùng API, fixture hoặc dữ liệu production; không lưu/gửi bản nháp và nút giao dịch tiếp tục khóa.
