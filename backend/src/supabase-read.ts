@@ -5,7 +5,7 @@ function rpcClient(env:SupabaseReadEnv,fetcher:typeof fetch){
  let base:URL;
  try{
   const u=new URL(env.SUPABASE_URL??"");
-  if(u.protocol!=="https:"||!(/^[a-z0-9-]+\\.supabase\\.co$/.test(u.hostname))||u.username||u.password||u.port||u.pathname!=="/"||u.search||u.hash)return undefined;
+  if(u.protocol!=="https:"||!(/^[a-z0-9-]+\.supabase\.co$/.test(u.hostname))||u.username||u.password||u.port||u.pathname!=="/"||u.search||u.hash)return undefined;
   base=u;
  }catch{return undefined;}
  const key=env.SUPABASE_SECRET_KEY;
@@ -17,7 +17,7 @@ function rpcClient(env:SupabaseReadEnv,fetcher:typeof fetch){
     method:"POST",headers:{apikey:key,"Content-Type":"application/json",Accept:"application/json"},
     body:JSON.stringify(args),redirect:"error",cache:"no-store",signal:controller.signal
    });
-   if(controller.signal.aborted||response.status!==200||!/^application\\/json(?:\\s*;|$)/i.test(response.headers.get("content-type")??""))return null;
+   if(controller.signal.aborted||response.status!==200||!/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type")??""))return null;
    const body:unknown=await response.json();
    return controller.signal.aborted?null:body;
   }catch{return null;}finally{clearTimeout(timer);}
