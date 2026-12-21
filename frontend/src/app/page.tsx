@@ -59,7 +59,7 @@ export default function Home(){
  {view==="activity"&&<section className="panel"><h1>Chuyến của tôi</h1><p>Đăng nhập khi hệ thống xác thực sẵn sàng để xem lịch sử chuyến.</p></section>}
  {view==="driver"&&<section className="panel"><h1>Đăng chuyến xe</h1><p role="status">Chưa thể đăng chuyến. Cần kết nối tài khoản và API vận hành.</p><TripDraftForm/><button className="primary" disabled>Đăng chuyến</button></section>}
  {view==="account"&&<AccountPanel/>}
- <div role={message?"alert":"status"} aria-live={message?"assertive":"polite"} aria-atomic="true">{message&&<p className="notice">{message}</p>}</div>
+ <div id={message?"search-error":undefined} role={message?"alert":"status"} aria-live={message?"assertive":"polite"} aria-atomic="true">{message&&<p className="notice">{message}</p>}</div>
  <footer>XeGhép247 · Hệ thống đang phát triển · Chưa nhận giao dịch.</footer></main>
  <nav className="bottom-nav" aria-label="Điều hướng chính">{nav.map(n=><button key={n.id} aria-current={view===n.id?"page":undefined} className={view===n.id?"current":""} onClick={()=>go(n.id)}><span aria-hidden="true">{n.icon}</span><small>{n.label}</small></button>)}</nav></div>
 }
