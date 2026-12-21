@@ -25,16 +25,16 @@ insert into trip_seats select t.id,s.code from trips t cross join (values('A1'),
 insert into tourism_itineraries(trip_id,title,return_trip_id) values ('20000000-0000-0000-0000-000000000201','Tour A-B','20000000-0000-0000-0000-000000000202');
 do $$declare j jsonb; d date:=current_date+1; r date:=current_date+2;
 begin
- j:=search_tourism_roundtrip_v1('A','B',d,r,2);
+ j:=search_tourism_roundtrip_v1('A','B',d,r,2,false);
  if jsonb_array_length(j->'trips')<>1 then raise exception 'Không tìm được cặp khứ hồi';end if;
  if j->'trips'->0->'returnTrip'->>'id'<>'20000000-0000-0000-0000-000000000202' then raise exception 'Thiếu xe chiều về';end if;
  if j->'trips'->0->'stops'->1->>'name'<>'Điểm ngắm cảnh' then raise exception 'Thiếu điểm tham quan công khai';end if;
  if (j->'trips'->0->>'vehicleType')<>'limousine' then raise exception 'Thiếu loại xe';end if;
- if jsonb_array_length(search_tourism_roundtrip_v1('B','A',d,r,2)->'trips')<>0 then raise exception 'Sai chiều tuyến';end if;
+ if jsonb_array_length(search_tourism_roundtrip_v1('B','A',d,r,2,false)->'trips')<>0 then raise exception 'Sai chiều tuyến';end if;
  delete from trip_search_publications where trip_id='20000000-0000-0000-0000-000000000202';
- if jsonb_array_length(search_tourism_roundtrip_v1('A','B',d,r,1)->'trips')<>0 then raise exception 'Lộ chuyến chiều về chưa công khai';end if;
+ if jsonb_array_length(search_tourism_roundtrip_v1('A','B',d,r,1,false)->'trips')<>0 then raise exception 'Lộ chuyến chiều về chưa công khai';end if;
 end$$;
 set local role authenticated;
-do $$begin if has_function_privilege(current_user,'public.search_tourism_roundtrip_v1(text,text,date,date,integer)','EXECUTE') then raise exception 'Lộ RPC công khai';end if;end$$;
+do $$begin if has_function_privilege(current_user,'public.search_tourism_roundtrip_v1(text,text,date,date,integer,boolean)','EXECUTE') then raise exception 'Lộ RPC công khai';end if;end$$;
 reset role;
 rollback;
