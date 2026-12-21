@@ -95,3 +95,12 @@ test("kiểm tra hàng hóa và ngày về du lịch theo giới hạn nghiệp 
  assert.equal(await searchTrips("https://api.example",{...query,service:"tourism",returnDate:"2027-01-02"},{fetcher:async()=>new Response(null,{status:503})}),"unavailable");
  assert.equal(await searchTrips("https://api.example",{...query,service:"cargo",quantity:"10",volume:"0.5"},{fetcher:async()=>new Response(null,{status:503})}),"unavailable");
 });
+
+test("kết quả khứ hồi phải có hai chuyến riêng và điểm công khai an toàn",async()=>{
+ const out={id:"12345678-1234-1234-1234-123456789abc",service:"tourism",departureTime:"2027-01-01T01:00:00Z",arrivalTime:"2027-01-01T04:00:00Z",vehicleType:"limousine",stops:[{index:0,name:"Hà Nội"}]};
+ const back={id:"12345678-1234-1234-1234-123456789abd",service:"tourism",departureTime:"2027-01-02T01:00:00Z",arrivalTime:"2027-01-02T04:00:00Z",vehicleType:"limousine",stops:[{index:0,name:"Huế"}]};
+ const q={service:"tourism",origin:"Hà Nội",destination:"Huế",date:"2027-01-01",returnDate:"2027-01-02",quantity:"2"};
+ const got=await searchTrips("https://api.example",q,{fetcher:async()=>Response.json({version:1,trips:[{...out,returnTrip:back,phone:"private"}]})});
+ assert.deepEqual(got,{status:"success",trips:[{...out,returnTrip:back}]});
+ for(const bad of [{...out},{...out,returnTrip:{...back,id:out.id}},{...out,returnTrip:{...back,departureTime:"2026-12-31T01:00:00Z"}}])assert.equal(await searchTrips("https://api.example",q,{fetcher:async()=>Response.json({version:1,trips:[bad]})}),"unsupported_response");
+});
