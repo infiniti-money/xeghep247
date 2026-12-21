@@ -72,3 +72,5 @@ P5 (21/12/2026): Chạy bộ E2E trên Chromium desktop/mobile và WebKit deskto
 
 
 P4 (21/12/2026): Loading có aria-live, lỗi dùng alert assertive, kết quả rỗng có status riêng; chuẩn hóa địa danh Unicode NFKC/NFD, dấu và khoảng trắng; unit test Unicode và E2E tuyến trùng/viewport 390px trên Chromium + WebKit. Kết quả API chỉ hiển thị khi DTO v1 hợp lệ; không dùng fixture thay dữ liệu thật.
+
+P3/P4 (22/12/2026): Hợp đồng health phía giao diện chỉ chấp nhận sẵn sàng khi `service=xeghep247-api`, `status=ok`, `ready=true` và `database=ready`; phản hồi thiếu `ready`, mâu thuẫn hoặc degraded đều fail-closed. CI trước đó phát hiện thiếu điều kiện `ready=true`; đã sửa và bổ sung hồi quy trên PR #77, chờ CI mới. Chưa có kết nối Supabase hoặc triển khai production.
