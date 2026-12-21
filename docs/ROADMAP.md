@@ -40,3 +40,6 @@ P2: Bổ sung RPC giữ/hủy bằng ID cặp, kiểm tra khách sở hữu cả
 
 
 P4 (2026-12-21): Bổ sung thao tác đổi nhanh điểm đi/điểm đến ngay trong form tìm chuyến, giữ nguyên nội dung hai trường và hủy kết quả tìm kiếm đang chạy để tránh hiển thị phản hồi của tuyến cũ. Kiểm thử E2E mobile 390px và trạng thái không tràn ngang. Đây chỉ là cải thiện UX; không thay thế API tìm chuyến thật, API vẫn đóng an toàn khi thiếu Supabase/RPC.
+
+
+P5 (2026-12-21, nhánh test/p5-webkit-e2e-main-20261221): Mở rộng bộ E2E hiện có từ Chromium desktop/mobile sang WebKit desktop và cấu hình iPhone 13 mô phỏng; workflow cài cả Chromium và WebKit trên Ubuntu 24.04. Đây là mô phỏng WebKit, không thay thế nghiệm thu Safari/iPhone thật. Chờ CI trên SHA PR.
