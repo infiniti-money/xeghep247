@@ -33,11 +33,11 @@ export function createSupabaseDetailProvider(env:SupabaseReadEnv,fetcher:typeof 
    if(!uuid.test(id)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<=from)return null;
    const rows=await rpc("available_trip_seats_v1",{p_trip:id,p_from:from,p_to:to});
    if(!Array.isArray(rows)||rows.length>100)return null;
-   const seats=[];
+   const seats:{code:string;row:number;column:number;available:boolean}[]=[];
    for(const row of rows){
     if(!row||typeof row!=="object")return null;
     const s=row as {seat_code?:unknown;row_number?:unknown;column_number?:unknown;available?:unknown};
-    if(typeof s.seat_code!=="string"||!Number.isInteger(s.row_number)||!Number.isInteger(s.column_number)||typeof s.available!=="boolean")return null;
+    if(typeof s.seat_code!=="string"||typeof s.row_number!=="number"||!Number.isInteger(s.row_number)||typeof s.column_number!=="number"||!Number.isInteger(s.column_number)||typeof s.available!=="boolean")return null;
     seats.push({code:s.seat_code,row:s.row_number,column:s.column_number,available:s.available});
    }
    return {version:1,id,from,to,seats};
