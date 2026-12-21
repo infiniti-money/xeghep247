@@ -82,6 +82,6 @@ test("Worker mặc định nối read provider khi env đã cấu hình",async()
   assert.deepEqual(await seats.json(),{version:1,id,from:0,to:2,seats:[{code:"A1",row:1,column:1,available:true}]});
   const dashboard=await worker.fetch(new Request("https://api.example/dashboard",{headers:{Authorization:"Bearer header.payload.signature-long-enough"}}),env);
   assert.deepEqual(await dashboard.json(),{version:1,role:"driver",metrics:{openTrips:0,activeTrips:0,pendingDocuments:0}});
-  assert.equal(calls.length,5);
+  for(const endpoint of ["/rest/v1/rpc/trip_detail_v1","/rest/v1/rpc/available_trip_seats_v1","/auth/v1/user","/rest/v1/users?","/rest/v1/rpc/dashboard_summary_v1"])assert.ok(calls.some(url=>url.includes(endpoint)),endpoint);
  }finally{globalThis.fetch=original;}
 });
