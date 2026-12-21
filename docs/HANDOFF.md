@@ -55,3 +55,10 @@
 - Phạm vi an toàn: chỉ thay đổi UX tìm chuyến, không gửi giao dịch, không thêm fixture production, không bật API/secret hoặc triển khai.
 - Chờ CI đúng head SHA và review trước khi merge.
 - Tiếp theo: nối API search chỉ sau khi có Supabase RPC và danh mục địa danh công khai được nghiệm thu; hỗ trợ khứ hồi chỉ khi truy vấn hai chiều nguyên tử đã có.
+
+
+## Bàn giao P5 — WebKit E2E — 21/12/2026 (UTC+7)
+- Nhánh: `test/p5-webkit-e2e-main-20261221`, nền `ad4e4374fd3873c312a7307eb5b901d0aed9ee44`.
+- Giữ Chromium desktop/mobile; bổ sung WebKit desktop và iPhone 13 mô phỏng trong Playwright; workflow browser cài Chromium + WebKit.
+- Mục tiêu kiểm tra cùng bộ E2E hiện hữu trên hai engine. Chưa tuyên bố tương thích Safari/iOS thật; cần kiểm tra thiết bị thật trước phát hành.
+- Chờ CI đúng head SHA; nếu WebKit phát hiện khác biệt, sửa test/ứng dụng theo bằng chứng thay vì bỏ qua project.
