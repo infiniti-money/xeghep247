@@ -197,3 +197,12 @@
 - PR #76 vẫn Draft; chưa merge. Chưa tích hợp API, chưa deploy Cloudflare Pages, chưa release.
 - UI gate P4.1–P4.10 đạt trong phạm vi test tự động. Còn kiểm thử screen reader/WCAG thủ công, Safari trên thiết bị iOS thật, Auth/RLS, API thật, quyền nhà xe và tài liệu private.
 - Bước tiếp theo sau khi chủ dự án duyệt UI: thiết kế role nhà xe và policy tài liệu; sau đó mới nối API đọc lịch trình/tồn ghế và dashboard. Không mở giao dịch cho đến khi concurrency/RLS được nghiệm thu.
+
+
+
+## Xác nhận cuối sau fix race WebKit — 21/12/2026
+- Một lần kiểm tra trên docs head trước đó phát hiện một lỗi flaky ở test đổi điểm đi/đến: WebKit desktop nhận state cũ khi hai lần nhập và click xảy ra sát nhau.
+- Sửa page.tsx: giữ ref đồng bộ cho origin/destination ngay tại onChange; thao tác đổi chiều đọc ref mới nhất rồi cập nhật cả hai state.
+- Sửa route-swap.spec.ts: chờ từng input có giá trị đúng trước khi click đổi chiều.
+- Head đã xác nhận: 711c8ed1a52d066faa87e782b501f68d4db30874; CI frontend/backend/database pass (run 50841794900); Browser CI pass (run 50841794658), 72/72 E2E.
+- Không merge/deploy/release; PR #76 tiếp tục Draft.
