@@ -55,3 +55,10 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 - [x] P4.2: danh sách ghế rỗng hợp lệ được giữ rỗng; sai trip/from/to bị từ chối; không giữ chỗ.
 - UI gate tự động P4.1–P4.10 đóng ở phạm vi giao diện và static export.
 - Giới hạn còn lại: kiểm thử screen reader thủ công/WCAG đầy đủ, Safari trên thiết bị iOS thật, dữ liệu API production, Auth/RLS, quyền và quy trình tài liệu private chưa được nghiệm thu. Không coi UI pass là production release.
+
+
+
+## Bổ sung nghiệm thu ổn định đổi chiều tuyến — 21/12/2026
+- [x] Đồng bộ state tuyến tức thời qua ref trong onChange và khi hoán đổi điểm đi/đến.
+- [x] E2E chờ hai input ổn định trước khi đổi chiều; WebKit desktop/mobile và Chromium desktop/mobile pass trên head 711c8ed1a52d066faa87e782b501f68d4db30874.
+- 72/72 E2E pass; CI frontend/backend/database pass. Đây là kết quả cuối sau khi sửa race.
