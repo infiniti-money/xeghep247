@@ -55,3 +55,11 @@
 - Phạm vi an toàn: chỉ thay đổi UX tìm chuyến, không gửi giao dịch, không thêm fixture production, không bật API/secret hoặc triển khai.
 - Chờ CI đúng head SHA và review trước khi merge.
 - Tiếp theo: nối API search chỉ sau khi có Supabase RPC và danh mục địa danh công khai được nghiệm thu; hỗ trợ khứ hồi chỉ khi truy vấn hai chiều nguyên tử đã có.
+
+
+## Bàn giao P4 — 21/12/2026 (UTC+7)
+- Nhánh: `fix/p4-search-timeout-guard-main-20261221`, nền `ad4e4374fd3873c312a7307eb5b901d0aed9ee44`.
+- Thay đổi: `frontend/src/app/trip-search.mjs` chỉ nhận `application/json` chính xác (có thể có `charset`), phân biệt timeout trong lúc chờ phản hồi và lúc đọc JSON; phản hồi HTTP đến sau timeout không được coi là trạng thái nghiệp vụ 503.
+- Kiểm thử mới: từ chối `application/jsonp`, `application/json-seq`, `application/json-invalid`; chấp nhận `application/json; charset=utf-8`; kiểm tra timeout ở cả hai giai đoạn.
+- Chưa có kết quả CI cho nhánh này tại thời điểm bàn giao; phải kiểm tra Node test và workflow đúng head SHA trước khi merge.
+- Không kết nối Supabase/Cloudflare production, không thay đổi dữ liệu hoặc mở giao dịch.
