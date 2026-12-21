@@ -39,3 +39,17 @@ test("health hết thời hạn khi đọc JSON không báo sẵn sàng",async()
  })});
  assert.equal(result,"unavailable");
 });
+
+test("health degraded của Worker không bao giờ được hiểu là database sẵn sàng",async()=>{
+ const fetcher=async()=>Response.json({service:"xeghep247-api",status:"degraded",ready:false,database:"not_configured"});
+ assert.equal(await checkApi(base,{fetcher}),"unavailable");
+});
+test("health chỉ chấp nhận database ready khi trạng thái dịch vụ cũng là ok",async()=>{
+ for(const body of [
+  {service:"xeghep247-api",status:"degraded",ready:true,database:"ready"},
+  {service:"xeghep247-api",status:"ok",ready:false,database:"ready"},
+  {service:"xeghep247-api",status:"ok",ready:true,database:"not_configured"}
+ ]){
+  assert.notEqual(await checkApi(base,{fetcher:async()=>Response.json(body)}),"ready");
+ }
+});
