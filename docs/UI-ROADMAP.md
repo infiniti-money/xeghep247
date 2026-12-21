@@ -31,3 +31,17 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 - [ ] Tài xế/nhà xe: lịch chạy, phương tiện, giấy tờ, trạng thái xác minh và lịch sử vận hành.
 - [ ] Admin: duyệt giấy tờ, giám sát trạng thái và nhật ký kiểm toán; không tải tài liệu riêng tư trực tiếp từ client.
 - [ ] Khi API chưa sẵn sàng, hiển thị trạng thái rõ ràng và khóa mọi hành động ghi.
+
+
+## P4.1–P4.10 — Checklist nghiệm thu theo giao diện (21/12/2026)
+- [x] P4.1: chọn 3 dịch vụ; form có validation và trạng thái API chưa sẵn sàng; giao dịch bị khóa.
+- [x] P4.2: chọn điểm đón/trả theo thứ tự; sơ đồ ghế không tự sinh; hiển thị chưa chọn chặng/đang tải/không có DTO hoặc danh sách ghế rỗng; ghế chỉ hiện từ DTO đã decode đúng trip/from/to.
+- [x] P4.3: bản nháp nhiều điểm, thứ tự điểm, tối đa 8 điểm trung gian không trùng.
+- [x] P4.4: một chiều/khứ hồi/bao xe; loại xe chiều về riêng và validation.
+- [x] P4.5: dashboard tài xế có lịch chạy, khu vực phương tiện và hồ sơ đăng ký/bảo hiểm/đăng kiểm/giấy phép; dữ liệu rỗng, upload/chỉnh sửa khóa khi chưa có API.
+- [x] P4.6: dashboard chủ hàng có đơn hàng, báo giá, tải trọng và trạng thái chưa có dữ liệu.
+- [x] P4.7: dashboard hành khách có đặt chỗ, lịch sử và trạng thái chưa có dữ liệu.
+- [x] P4.8: admin có khu vực hồ sơ, giám sát, nhật ký; không tải giấy tờ riêng tư trực tiếp từ client.
+- [ ] P4.9: CI Chromium/WebKit phải pass trên cùng SHA; responsive 390/1280/1440, keyboard, forced-colors, reduced-motion và trợ năng cần review đầy đủ.
+- [ ] P4.10: static export build đã pass; HTTP 200 + MIME + body CSS/JS được bổ sung vào E2E, chờ Browser CI.
+- [ ] UI gate chỉ đóng khi P4.9/P4.10 pass và có rà soát diff. Vai trò nhà xe riêng chưa được mô hình hóa; hiện dashboard tài xế bao gồm quản lý xe.
