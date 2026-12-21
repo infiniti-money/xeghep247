@@ -18,3 +18,24 @@ test("rejects wrong service and HTTP failure",async()=>{
 test("timeout aborts request",async()=>{
  assert.equal(await checkApi(base,{timeoutMs:5,fetcher:(_,options)=>new Promise((resolve,reject)=>options.signal.addEventListener("abort",()=>reject(Error("aborted"))))}),"unavailable");
 });
+
+test("health không chấp nhận phản hồi JSON đến sau thời hạn",async()=>{
+ const result=await checkApi(base,{timeoutMs:1,fetcher:async(_url,{signal})=>{
+  await new Promise(resolve=>signal.addEventListener("abort",resolve,{once:true}));
+  return Response.json({service:"xeghep247-api",status:"ok",database:"ready"});
+ }});
+ assert.equal(result,"unavailable");
+});
+test("health từ chối kiểu nội dung không phải JSON",async()=>{
+ for(const type of ["text/html","application/jsonp","application/json-seq"]){
+  const fetcher=async()=>new Response(JSON.stringify({service:"xeghep247-api",status:"ok",database:"ready"}),{headers:{"content-type":type}});
+  assert.equal(await checkApi(base,{fetcher}),"unavailable");
+ }
+});
+test("health hết thời hạn khi đọc JSON không báo sẵn sàng",async()=>{
+ const result=await checkApi(base,{timeoutMs:1,fetcher:async()=>({
+  status:200,ok:true,headers:new Headers({"content-type":"application/json"}),
+  json:async()=>{await new Promise(resolve=>setTimeout(resolve,5));return {service:"xeghep247-api",status:"ok",database:"ready"};}
+ })});
+ assert.equal(result,"unavailable");
+});
