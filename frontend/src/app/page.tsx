@@ -2,6 +2,7 @@
 import {useState,useEffect,useRef} from "react";
 import {searchTrips} from "./trip-search.mjs";
 import type {SearchTrip} from "./trip-search.mjs";
+import {normalizePlaceName} from "./route-normalize.mjs";
 const formatTime=(value:string)=>new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(value));
 import {checkApi} from "./api-health.mjs";
 import TripDraftForm from "./trip-draft-form";
@@ -11,7 +12,6 @@ import TripDetailPanel from "./trip-detail-panel";
 type Mode="passenger"|"cargo"|"tourism";
 type View="home"|"activity"|"driver"|"account";
 const modes:{id:Mode;title:string;desc:string;icon:string}[]=[{id:"passenger",title:"Xe ghép",desc:"Đi chung, đưa đón tận nơi",icon:"🚗"},{id:"cargo",title:"Gửi hàng",desc:"Ghép hàng dọc tuyến",icon:"📦"},{id:"tourism",title:"Ghế du lịch",desc:"Ghép đoàn, limousine",icon:"🚌"}];
-const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase().trim();
 const nav:{id:View;label:string;icon:string}[]=[{id:"home",label:"Trang chủ",icon:"⌂"},{id:"activity",label:"Chuyến của tôi",icon:"▤"},{id:"driver",label:"Đăng chuyến",icon:"＋"},{id:"account",label:"Tài khoản",icon:"◎"}];
 export default function Home(){
  const [mode,setMode]=useState<Mode>("passenger"),[view,setView]=useState<View>("home");
@@ -27,7 +27,7 @@ export default function Home(){
  function reset(){pending.current?.abort();pending.current=null;setLoading(false);setMessage("");setResults(null);setSelectedTrip(null);}
  function changeMode(m:Mode){setMode(m);setQuantity("1");setRound(false);reset();}
  function go(v:View){setView(v);reset();}
- async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalize(origin)===normalize(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
+ async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalizePlaceName(origin)===normalizePlaceName(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
  const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,volume:mode==="cargo"?volume:undefined,returnDate:mode==="tourism"&&round?returnDate:undefined},{signal:controller.signal});
  if(pending.current!==controller)return;
  pending.current=null;setLoading(false);
