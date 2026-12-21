@@ -9,19 +9,21 @@ function decodeTrip(row:unknown,service:Search['service'],seen:Set<string>,withT
  if(!row||typeof row!=='object')return null;
  const x=row as Record<string,unknown>;
  if(typeof x.id!=='string'||!uuid.test(x.id)||seen.has(x.id.toLowerCase())||x.service!==service||!timestamp(x.departureTime)||!timestamp(x.arrivalTime)||Date.parse(x.arrivalTime)<=Date.parse(x.departureTime))return null;
- seen.add(x.id.toLowerCase());
  const trip:Trip={id:x.id,service,departureTime:x.departureTime,arrivalTime:x.arrivalTime};
  if(withTourism){
   if(typeof x.vehicleType!=='string'||!x.vehicleType.trim()||x.vehicleType.length>40||!Array.isArray(x.stops)||x.stops.length>10)return null;
   const stops:Stop[]=[];
-  for(const item of x.stops){
+  for(let position=0;position<x.stops.length;position++){
+   const item=x.stops[position];
    if(!item||typeof item!=='object')return null;
    const s=item as Record<string,unknown>;
-   if(!Number.isInteger(s.index)||Number(s.index)<0||typeof s.name!=='string'||!s.name.trim()||s.name.length>120)return null;
-   stops.push({index:Number(s.index),name:s.name});
+   // Chỉ nhận chỉ mục liên tục theo đúng thứ tự tuyến, tránh đảo/lặp/bỏ điểm dừng.
+   if(s.index!==position||typeof s.name!=='string'||!s.name.trim()||s.name.length>120)return null;
+   stops.push({index:position,name:s.name.trim()});
   }
-  trip.vehicleType=x.vehicleType;trip.stops=stops;
+  trip.vehicleType=x.vehicleType.trim();trip.stops=stops;
  }
+ seen.add(x.id.toLowerCase());
  return trip;
 }
 export function decodeSearchResults(body:unknown,service:Search['service'],roundtrip:boolean):Results|null{
