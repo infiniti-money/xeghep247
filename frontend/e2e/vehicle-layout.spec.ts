@@ -17,8 +17,11 @@ test("Bản nháp chuyến hiển thị sơ đồ xe và giới hạn ghế theo
  await page.getByLabel("Số ghế khai thác").fill("9");
  await page.getByRole("button",{name:"Kiểm tra bản nháp"}).click();
  await expect(page.getByText(/không vượt sức chứa của loại xe/)).toBeHidden();
- const dimensions=await page.locator("html").evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
- expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+ for(const width of [390,768,1440]){
+  await page.setViewportSize({width,height:900});
+  const dimensions=await page.locator("html").evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
+  expect(dimensions.scroll,`tràn ngang ở ${width}px`).toBeLessThanOrEqual(dimensions.client);
+ }
 });
 
 test("Du lịch nhiều điểm, khứ hồi và xe chiều về chỉ là bản nháp",async({page})=>{
