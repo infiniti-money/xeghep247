@@ -1,6 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {searchTrips} from "./trip-search.mjs";
+import {searchStatusMessage} from "./search-status.mjs";
 import type {SearchTrip} from "./trip-search.mjs";
 const formatTime=(value:string)=>new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(value));
 import {checkApi} from "./api-health.mjs";
@@ -32,7 +33,7 @@ export default function Home(){
  if(pending.current!==controller)return;
  pending.current=null;setLoading(false);
  if(typeof status!=="string"){setResults(status.trips);return;}
- const messages={unconfigured:"Chưa cấu hình API tìm chuyến.",unsupported:"Dịch vụ này chưa hỗ trợ đầy đủ điều kiện tìm kiếm.",cancelled:"",invalid:"Thông tin tìm chuyến không hợp lệ.",unavailable:"Dịch vụ tìm chuyến chưa sẵn sàng. Vui lòng quay lại sau.",error:"Không thể kết nối dịch vụ tìm chuyến.",unsupported_response:"Chưa thể xác minh dữ liệu chuyến từ máy chủ."};setMessage(messages[status]);}
+ setMessage(searchStatusMessage(status));}
  return <div className="app-shell"><header className="topbar"><a className="brand" href="#" onClick={e=>{e.preventDefault();go("home")}}><span className="brand-mark">X</span><span>XeGhép<span className="brand-accent">247</span><small>Đi cùng nhau, tiết kiệm hơn</small></span></a><span className="demo-tag">ĐANG PHÁT TRIỂN</span></header>
  <main className="content">
  <div className="notice" role="note"><strong>Dịch vụ chưa mở</strong> · {apiStatus==="checking"?"Đang kiểm tra kết nối.":apiStatus==="ready"?"API báo sẵn sàng; chức năng nghiệp vụ chưa được kết nối.":apiStatus==="database_unavailable"?"API chưa có cơ sở dữ liệu sẵn sàng.":apiStatus==="unconfigured"?"Chưa cấu hình API.":"Không thể kết nối API."} Chưa nhận đặt xe hoặc đăng chuyến.</div>
