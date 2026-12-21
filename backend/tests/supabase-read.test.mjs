@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createSupabaseDetailProvider,createSupabaseDashboardProvider} from "../src/supabase-read.ts";
+import {createWorker} from "../src/index.ts";
 const env={SUPABASE_URL:"https://test-project.supabase.co",SUPABASE_SECRET_KEY:"sb_secret_test_only"};
 const id="10000000-0000-0000-0000-000000000001";
 const detail={version:1,id,service:"tourism",stops:[{index:0,place:"A",eta:"2027-01-01T01:00:00Z"},{index:2,place:"B",eta:"2027-01-01T02:00:00Z"}]};
@@ -58,4 +59,29 @@ test("lỗi RPC và timeout fail-closed",async()=>{
   options.signal.addEventListener("abort",()=>reject(Error("aborted")),{once:true});
  }));
  assert.equal(await timeout.detail(id),null);
+});
+
+test("Worker mặc định nối read provider khi env đã cấu hình",async()=>{
+ const original=globalThis.fetch;
+ const calls=[];
+ globalThis.fetch=async(url,options={})=>{
+  const target=String(url);calls.push(target);
+  if(target.endsWith("/rest/v1/rpc/trip_detail_v1"))return Response.json(detail);
+  if(target.endsWith("/rest/v1/rpc/available_trip_seats_v1"))return Response.json([{seat_code:"A1",row_number:1,column_number:1,available:true}]);
+  if(target.endsWith("/auth/v1/user"))return Response.json({id});
+  if(target.endsWith("/rest/v1/users"))return Response.json([{id,full_name:"Tài xế",role:"driver",is_verified:true}]);
+  if(target.endsWith("/rest/v1/rpc/dashboard_summary_v1"))return Response.json({version:1,role:"driver",metrics:{openTrips:0,activeTrips:0,pendingDocuments:0}});
+  return new Response(null,{status:404});
+ };
+ try{
+  const worker=createWorker();
+  const env={...env,ALLOWED_ORIGINS:""};
+  const trip=await worker.fetch(new Request("https://api.example/trips/detail?id="+id),env);
+  assert.deepEqual(await trip.json(),detail);
+  const seats=await worker.fetch(new Request("https://api.example/trips/seats?id="+id+"&from=0&to=2"),env);
+  assert.deepEqual(await seats.json(),{version:1,id,from:0,to:2,seats:[{code:"A1",row:1,column:1,available:true}]});
+  const dashboard=await worker.fetch(new Request("https://api.example/dashboard",{headers:{Authorization:"Bearer header.payload.signature-long-enough"}}),env);
+  assert.deepEqual(await dashboard.json(),{version:1,role:"driver",metrics:{openTrips:0,activeTrips:0,pendingDocuments:0}});
+  assert.equal(calls.length,5);
+ }finally{globalThis.fetch=original;}
 });
