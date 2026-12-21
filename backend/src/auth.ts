@@ -5,7 +5,7 @@ export type Role='shipper'|'passenger'|'driver'|'admin';
 export type Actor={id:string;role:Role;isVerified:boolean;fullName:string};
 export type IdentityProvider={
  verify(token:string):Promise<{id:string}|null>;
- profile(id:string):Promise<Actor|null>;
+ profile(id:string,token?:string):Promise<Actor|null>;
 };
 export type IdentityResult={status:200;actor:Actor}|{status:401|403|503;error:string};
 export async function authenticate(request:Request,provider?:IdentityProvider):Promise<IdentityResult>{
@@ -15,7 +15,7 @@ export async function authenticate(request:Request,provider?:IdentityProvider):P
  try{
   const identity=await provider.verify(token);
   if(!identity||typeof identity.id!=='string'||!uuid.test(identity.id))return {status:401,error:'unauthorized'};
-  const profile=await provider.profile(identity.id);
+  const profile=await provider.profile(identity.id,token);
   if(!profile||profile.id!==identity.id||!['shipper','passenger','driver','admin'].includes(profile.role)||typeof profile.isVerified!=='boolean'||typeof profile.fullName!=='string'||profile.fullName.trim().length<1||profile.fullName.length>120)return {status:403,error:'profile_unavailable'};
   return {status:200,actor:{id:identity.id,role:profile.role,isVerified:profile.isVerified,fullName:profile.fullName}};
  }catch{return {status:503,error:'auth_unavailable'};}
