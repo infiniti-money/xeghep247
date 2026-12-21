@@ -87,3 +87,11 @@
 - Đã sửa trực tiếp trên nhánh `fix/p4-search-input-contract-20261221`: commit `2f0be731fad294ea97c0d27db4e7950cfa8ec997`, thu gọn escape về regex JavaScript đúng.
 - Đã giữ nguyên các giới hạn validation; chưa kết luận CI đạt. Chờ workflow chạy lại trên SHA mới, kiểm tra đủ frontend/backend/database/browser trước khi cân nhắc merge.
 - Không thay đổi API, dữ liệu production, secrets hoặc trạng thái triển khai.
+
+## Bàn giao P4 — Thông báo trạng thái tìm chuyến (21/12/2026, UTC+7)
+- Nhánh: `feat/p4-search-status-accessibility-20261221`, tạo từ main SHA `8b726b1a67e75061fe4a452d008e0d5f70380125`.
+- Thay đổi: thêm `frontend/src/app/search-status.mjs` và khai báo TypeScript; thay bảng thông báo nội tuyến trong `page.tsx` bằng hàm dùng chung. Trạng thái không nhận diện luôn có thông báo dự phòng; hủy không tạo cảnh báo thừa.
+- Kiểm thử mới: `frontend/tests/search-status.test.mjs` bao phủ các trạng thái API, trạng thái hủy, giá trị sai kiểu và trạng thái tương lai.
+- Tài liệu cập nhật: `docs/ROADMAP.md`, `docs/UI-ROADMAP.md`, `docs/HANDOFF.md`.
+- Chưa chạy test cục bộ trong môi trường này; CI PR cần xác minh frontend/backend/database và browser trên đúng head SHA. Không merge trước khi có kết quả thực và điều kiện GitHub cho phép.
+- Không thay đổi API, auth, dữ liệu production, secrets, cấu hình triển khai hoặc khả năng gửi giao dịch. Khôi phục bằng revert PR riêng nếu phát hiện hồi quy.
