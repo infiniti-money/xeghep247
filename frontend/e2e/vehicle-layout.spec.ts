@@ -36,7 +36,7 @@ test("Du lịch nhiều điểm, khứ hồi và xe chiều về chỉ là bản
  await page.getByLabel("Điểm trung gian (mỗi dòng một địa danh)").fill("Thanh Hóa\nVinh");
  await page.getByRole("button",{name:"Kiểm tra bản nháp"}).click();
  await expect(page.getByText("Cấu trúc bản nháp hợp lệ. Chưa đăng chuyến; cần xác thực và kiểm tra xe tại máy chủ.")).toBeVisible();
- await expect(page.getByRole("button",{name:"Đăng chuyến"})).toBeDisabled();
+ await expect(page.getByRole("button",{name:"Đăng chuyến",exact:true}).last()).toBeDisabled();
 });
 test("Giao diện tìm chuyến chuyển đổi đúng ba dịch vụ và không nhận giao dịch",async({page})=>{
  await page.setViewportSize({width:1440,height:900});
