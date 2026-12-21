@@ -35,6 +35,10 @@ returns jsonb language sql stable security invoker set search_path=pg_catalog,pu
  and (b.departure_time at time zone 'Asia/Ho_Chi_Minh')::date=p_return_date
  and lower(trim(oa.label))=lower(trim(p_origin)) and lower(trim(da.label))=lower(trim(p_destination))
  and pb.origin_place_id=pa.destination_place_id and pb.destination_place_id=pa.origin_place_id
+ and ST_DWithin(a.route_polyline::geography,oa.location::geography,10000) and ST_DWithin(a.route_polyline::geography,da.location::geography,10000)
+ and ST_LineLocatePoint(a.route_polyline,oa.location)<ST_LineLocatePoint(a.route_polyline,da.location)
+ and ST_DWithin(b.route_polyline::geography,ob.location::geography,10000) and ST_DWithin(b.route_polyline::geography,db.location::geography,10000)
+ and ST_LineLocatePoint(b.route_polyline,ob.location)<ST_LineLocatePoint(b.route_polyline,db.location)
  and ua.role='driver' and ua.is_verified and ub.role='driver' and ub.is_verified
  and va.passenger_eligible and vb.passenger_eligible
  and p_quantity<=least(a.available_seats,b.available_seats,va.passenger_seats,vb.passenger_seats)
