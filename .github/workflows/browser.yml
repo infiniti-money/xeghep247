@@ -18,7 +18,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      # Runner Ubuntu 24.04 đã có thư viện hệ thống; tránh apt của Microsoft repo trả 403 khi --with-deps.
+      - run: npx playwright install chromium
       - name: Build xuất tĩnh không cấu hình production
         env:
           NEXT_PUBLIC_API_URL: ''
