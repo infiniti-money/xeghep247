@@ -2,11 +2,13 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {searchTrips} from "../src/app/trip-search.mjs";
+import {searchStatusMessage} from "../src/app/search-status.mjs";
 const page=readFileSync(new URL("../src/app/page.tsx",import.meta.url),"utf8");
 test("public UI fails closed before backend integration",async()=>{
-  assert.match(page,/Dịch vụ tìm chuyến chưa sẵn sàng/);
-  assert.match(page,/Chưa cấu hình API tìm chuyến/);
-  assert.match(page,/Chưa thể xác minh dữ liệu chuyến từ máy chủ/);
+  assert.match(page,/searchStatusMessage\(status\)/);
+  assert.match(searchStatusMessage("unavailable"),/Dịch vụ tìm chuyến chưa sẵn sàng/);
+  assert.match(searchStatusMessage("unconfigured"),/Chưa cấu hình API tìm chuyến/);
+  assert.match(searchStatusMessage("unsupported_response"),/chưa thể xác minh dữ liệu chuyến từ máy chủ/i);
   assert.match(page,/<button className="primary" disabled>Đăng chuyến/);
   assert.match(page,/<AccountPanel\/>/);
   const account=readFileSync(new URL("../src/app/account-panel.tsx",import.meta.url),"utf8");
