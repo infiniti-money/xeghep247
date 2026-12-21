@@ -126,3 +126,12 @@
 - Chuẩn hóa địa danh UI theo Unicode NFKC/NFD, dấu tiếng Việt và khoảng trắng Unicode; không sửa chuỗi người dùng nhập.
 - Unit test Unicode và E2E tuyến trùng/viewport 390px; workflow main hiện chạy Chromium/WebKit desktop + mobile.
 - Không bật production hoặc giao dịch; API search cần Supabase RPC/danh mục công khai được nghiệm thu.
+
+
+## P3 — Supabase Auth và RLS: xử lý JWT bị thu hồi giữa hai bước (21/12/2026)
+- Nền main: 785c3969dfb7f16c3ce5116292ac4ac4174b67f8.
+- Nhánh: fix/p3-supabase-auth-profile-failclosed-main-20261221.
+- Nếu JWT bị thu hồi hoặc RLS từ chối khi đọc hồ sơ sau bước Auth, trả về danh tính không hợp lệ (401/403), không chuyển thành lỗi hệ thống 503.
+- Chỉ chấp nhận Content-Type application/json chính xác, có thể kèm charset; từ chối JSONP.
+- Bổ sung unit tests cho JWT bị thu hồi, RLS 403 và Content-Type giả.
+- Không nới RLS, không thêm quyền, không chạy migration hosted, không bật production.
