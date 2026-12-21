@@ -87,3 +87,15 @@
 - Đã sửa trực tiếp trên nhánh `fix/p4-search-input-contract-20261221`: commit `2f0be731fad294ea97c0d27db4e7950cfa8ec997`, thu gọn escape về regex JavaScript đúng.
 - Đã giữ nguyên các giới hạn validation; chưa kết luận CI đạt. Chờ workflow chạy lại trên SHA mới, kiểm tra đủ frontend/backend/database/browser trước khi cân nhắc merge.
 - Không thay đổi API, dữ liệu production, secrets hoặc trạng thái triển khai.
+
+
+## Kiểm tra tự động — 21/12/2026 17:55 UTC+7
+- Đã đọc lại nhánh `main`, PR đang mở, CI, `docs/ROADMAP.md`, `docs/BLOCKERS.md` và tài liệu bàn giao trước khi chọn việc; `AGENTS.md` không tồn tại ở thư mục gốc (GitHub trả 404).
+- Main hiện tại: `8b726b1a67e75061fe4a452d008e0d5f70380125` — `P4: Xác thực đầu vào tìm chuyến`.
+- CI main trên đúng SHA: workflow CI #160 (run `50776362506`), kiểm thử trình duyệt #74 (run `50776362416`) và GitHub Pages documentation #48 (run `50776362424`) đều completed/success. Combined status API không có status context riêng; kết luận dựa trên workflow runs nêu trên.
+- PR #54 — `2852bf1a229b734da076bfedde1fc4d01f400690`: CI #151 và browser #65 completed/success trên đúng head. Tuy nhiên base SHA cũ `ad4e4374fd3873c312a7307eb5b901d0aed9ee44`, GitHub báo `mergeable=false`, `mergeable_state=dirty`; chưa merge.
+- PR #56 — `ba72f0d4a57e8c0ff32bb0d2d9342e8fd0d98dab`: chưa tìm thấy workflow run hoặc status trên đúng head; base SHA cũng cũ `ad4e4374fd3873c312a7307eb5b901d0aed9ee44`, GitHub báo không mergeable/dirty; chưa merge.
+- PR #44 và #40 còn mở, phụ thuộc API/DB/Auth/RLS chưa nghiệm thu; không tự merge.
+- Kiểm tra branch metadata cho thấy `main` hiện không bật branch protection và required checks đang tắt. Không thay đổi cấu hình bảo vệ; quy trình dự án vẫn chỉ cho merge khi CI đúng SHA và các điều kiện review/merge hợp lệ.
+- URL Cloudflare Pages/Workers và Supabase production chưa được xác minh; không triển khai hoặc mở giao dịch. Không phát hành v0.1.0.
+- Hướng xử lý: cập nhật/rebase PR #54 và #56 trên main mới bằng nhánh an toàn, chạy lại CI; ưu tiên tiếp theo là P4 API thật chỉ sau khi có cấu hình Supabase/Worker, auth và RPC được nghiệm thu.
