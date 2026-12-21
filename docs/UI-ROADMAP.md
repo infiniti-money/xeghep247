@@ -23,3 +23,11 @@ Xây dựng trước kết nối sau. Không hiển thị dữ liệu mẫu như
 - [ ] Sơ đồ ghế chỉ minh họa bố trí, có nhãn trợ năng, không thể chọn/giữ ghế và không được hiểu là tồn ghế thực.
 - [ ] Unit test giới hạn sức chứa và E2E mobile 390px; xác minh loại xe, số ghế và layout đồng bộ, không tràn ngang.
 - [ ] Không dùng API, fixture hoặc dữ liệu production; không lưu/gửi bản nháp và nút giao dịch tiếp tục khóa.
+
+
+## P4.5–P4.8 — Không gian quản lý theo vai trò (21/12/2026)
+- [ ] Hành khách: đặt chỗ, lịch sử chuyến và trạng thái xác nhận.
+- [ ] Chủ hàng: đơn hàng, tải trọng kg/m³, báo giá và lịch sử giao.
+- [ ] Tài xế/nhà xe: lịch chạy, phương tiện, giấy tờ, trạng thái xác minh và lịch sử vận hành.
+- [ ] Admin: duyệt giấy tờ, giám sát trạng thái và nhật ký kiểm toán; không tải tài liệu riêng tư trực tiếp từ client.
+- [ ] Khi API chưa sẵn sàng, hiển thị trạng thái rõ ràng và khóa mọi hành động ghi.
