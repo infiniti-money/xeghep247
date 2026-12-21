@@ -17,10 +17,12 @@ const validDate = value => {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === value;
 };
 const comparablePlace = value => value.normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLocaleLowerCase("vi").replace(/\s+/g," ").trim();
+const hasPlaceNameToken = value => /[\p{L}\p{N}]/u.test(value.normalize("NFKC"));
 function validSearchQuery(query) {
   if (!query || !["cargo","passenger","tourism"].includes(query.service)) return false;
   if (typeof query.origin !== "string" || typeof query.destination !== "string" ||
       !query.origin.trim() || !query.destination.trim() ||
+      !hasPlaceNameToken(query.origin) || !hasPlaceNameToken(query.destination) ||
       query.origin.trim().length > 160 || query.destination.trim().length > 160 ||
       comparablePlace(query.origin) === comparablePlace(query.destination)) return false;
   if (!validDate(query.date)) return false;
