@@ -1,5 +1,15 @@
 # Bàn giao phát triển XeGhép247
 
+## Phiên sửa health readiness — 21/12/2026 (UTC+7)
+- Nền `main`: `33f40d5190d29998a544347afe50bfbd0c8ef92f`.
+- Nhánh: `fix/health-readiness-explicit-20261221`.
+- Thay đổi: `backend/src/index.ts` không còn báo `status: ok` khi database chưa cấu hình; phản hồi `status: degraded`, `ready: false`, `database: not_configured`.
+- Hồi quy: `backend/tests/search.test.mjs` xác minh HTTP 200 của endpoint health không bị hiểu là sẵn sàng, cùng các trường service/database/cache-control.
+- Commit: `94e1d3a6b51bfb52724b223d161237afd7aa417a` (mã nguồn), `590bb22b22b50e831e67a18f5fa0a7ae2ff45e91` (test).
+- Chưa chạy test cục bộ qua GitHub connector; chờ CI trên PR. Chưa merge/deploy. Đây không phải health probe kết nối database; cần cấu hình Supabase và kiểm tra kết nối thật trước khi báo ready.
+- Rollback: revert PR nếu hợp đồng health gây regression cho consumer; không thay schema, secret, RLS hoặc dữ liệu production.
+
+
 ## Phiên làm việc — 21/12/2026 (UTC+7)
 
 ### Trạng thái nền
