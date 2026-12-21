@@ -1,5 +1,5 @@
 export type Profile={id:string;role:"passenger"|"shipper"|"driver"|"admin";isVerified:boolean;fullName:string};
-export type SessionProvider={signIn(email:string,password:string):Promise<string|null>;register(email:string,password:string):Promise<boolean>;signOut(token:string):Promise<void>};
+export type SessionProvider={signIn(email:string,password:string):Promise<string|null>;register(email:string,password:string):Promise<boolean>;signOut(token:string):Promise<void>;canRegister?:boolean};
 type Options={fetcher?:typeof fetch;signal?:AbortSignal};
 export function decodeProfile(value:unknown):Profile|null;
 export function validateCredentials(email:string,password:string,registration?:boolean):boolean;
