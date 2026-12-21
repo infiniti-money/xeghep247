@@ -24,7 +24,7 @@ function decodeTrip(row:unknown,service:Search['service'],seen:Set<string>,withT
  }
  return trip;
 }
-function decode(body:unknown,service:Search['service'],roundtrip:boolean):Results|null{
+export function decodeSearchResults(body:unknown,service:Search['service'],roundtrip:boolean):Results|null{
  if(!body||typeof body!=='object')return null;
  const data=body as {version?:unknown;trips?:unknown};
  if(data.version!==1||!Array.isArray(data.trips)||data.trips.length>100)return null;
@@ -59,6 +59,6 @@ export async function lookupTrips(query:Search,env:SearchEnv,fetcher:typeof fetc
   const res=await fetcher(target,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:controller.signal,redirect:'error',cache:'no-store'});
   if(res.status!==200||!res.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return null;
   const data=await res.json();if(controller.signal.aborted)return null;
-  return decode(data,query.service,query.returnDate!==undefined);
+  return decodeSearchResults(data,query.service,query.returnDate!==undefined);
  }catch{return null;}finally{clearTimeout(timer);}
 }
