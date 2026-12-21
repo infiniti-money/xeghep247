@@ -54,7 +54,7 @@ export async function lookupTrips(query:Search,env:SearchEnv,fetcher:typeof fetc
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
  try{
   const body=query.returnDate
-   ?{p_origin:query.origin,p_destination:query.destination,p_date:query.date,p_return_date:query.returnDate,p_quantity:query.quantity}
+   ?{p_origin:query.origin,p_destination:query.destination,p_date:query.date,p_return_date:query.returnDate,p_quantity:query.quantity,p_charter:query.charter??false}
    :{p_service:query.service,p_origin:query.origin,p_destination:query.destination,p_date:query.date,p_quantity:query.quantity,p_volume:query.volume??null};
   const res=await fetcher(target,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body),signal:controller.signal,redirect:'error',cache:'no-store'});
   if(res.status!==200||!res.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return null;
