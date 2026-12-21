@@ -19,7 +19,11 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       # Runner Ubuntu 24.04 đã có thư viện hệ thống; tránh apt của Microsoft repo trả 403 khi --with-deps.
+      - name: Vô hiệu hóa nguồn apt Microsoft không khả dụng trên runner
+        run: sudo sh -c 'for f in /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*packages.microsoft*; do [ ! -f "$f" ] || mv "$f" "$f.disabled"; done'
       - run: npx playwright install chromium webkit
+      - name: Cài thư viện hệ thống cho WebKit
+        run: sudo ./node_modules/.bin/playwright install-deps webkit
       - name: Build xuất tĩnh không cấu hình production
         env:
           NEXT_PUBLIC_API_URL: ''
