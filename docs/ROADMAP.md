@@ -50,3 +50,6 @@ P4 (2026-12-21): Siết kiểm tra health phía giao diện: chỉ nhận HTTP 2
 
  
 P4 (2026-12-21): Bổ sung kiểm tra đầu vào tìm chuyến trước khi gọi mạng: loại dịch vụ hợp lệ; ngày lịch ISO thực; điểm đi/đến không trùng sau chuẩn hóa Unicode tiếng Việt; giới hạn độ dài địa điểm; số khách nguyên 1–16; hàng hóa 0,1–10.000 kg và 0,01–100.000 m³; ngày về chỉ cho du lịch và không trước ngày đi. Đây là kiểm tra UX phía client, Worker vẫn phải xác thực độc lập. Không thay thế API/RLS và không mở giao dịch.
+
+
+P4 (2026-12-21): CI frontend của nhánh xác thực đầu vào tìm chuyến phát hiện regex ngày/giờ và chuẩn hóa Unicode bị escape kép, khiến truy vấn hợp lệ bị từ chối. Đã sửa regex trên nhánh PR; kiểm thử CI phải chạy lại trên SHA mới. Không merge khi chưa có đủ frontend/backend/database/browser PASS.
