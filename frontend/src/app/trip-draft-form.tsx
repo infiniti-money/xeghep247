@@ -27,7 +27,7 @@ export default function TripDraftForm(){
  <label>Số ghế khai thác<input type="number" min="1" max={layout?.capacity??100} step="1" value={draft.seats} onChange={e=>change("seats",e.target.value)} {...fieldProps("capacity")}/></label>
  <section className="full vehicle-preview" aria-label="Sơ đồ ghế tham khảo">
   <div className="vehicle-preview-heading"><strong>{layout?.label??"Loại xe chưa hợp lệ"}</strong><span>{layout?.seats??0}/{layout?.capacity??0} ghế</span></div>
-  <div className="vehicle-cabin" aria-label="Bố trí ghế minh họa, không phải tồn ghế thực">
+  <div className="vehicle-cabin" role="group" aria-label="Bố trí ghế minh họa, không phải tồn ghế thực">
    <span className="vehicle-driver">Tài xế</span>
    {layout?.rows.map((row,index)=><div className="vehicle-row" key={index}>{row.map(number=><span className="vehicle-seat" key={number} aria-label={"Ghế tham khảo "+number}>{number}</span>)}</div>)}
   </div>
