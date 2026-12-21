@@ -1,7 +1,7 @@
 -- Tìm cặp chuyến du lịch khứ hồi đã được công bố; chỉ trả DTO công khai.
 begin;
 set local search_path=public,extensions,pg_catalog;
-create function public.search_tourism_roundtrip_v1(p_origin text,p_destination text,p_date date,p_return_date date,p_quantity integer)
+create function public.search_tourism_roundtrip_v1(p_origin text,p_destination text,p_date date,p_return_date date,p_quantity integer,p_charter boolean default false)
 returns jsonb language sql stable security invoker set search_path=pg_catalog,public,extensions as $$
  select jsonb_build_object('version',1,'trips',coalesce(jsonb_agg(jsonb_build_object(
   'id',a.id,'service','tourism',
@@ -29,7 +29,7 @@ returns jsonb language sql stable security invoker set search_path=pg_catalog,pu
  cross join lateral (select min(stop_index) lo,max(stop_index) hi from public.trip_stops where trip_id=a.id) sa
  cross join lateral (select min(stop_index) lo,max(stop_index) hi from public.trip_stops where trip_id=b.id) sb
  where p_origin is not null and p_destination is not null and p_date is not null and p_return_date>=p_date
- and p_quantity between 1 and 16
+ and p_quantity between 1 and 16 and p_charter is not null
  and a.service_type='tourism' and b.service_type='tourism' and a.status='open' and b.status='open'
  and a.departure_time>now() and b.departure_time>=a.estimated_arrival_time
  and (a.departure_time at time zone 'Asia/Ho_Chi_Minh')::date=p_date
@@ -49,8 +49,11 @@ returns jsonb language sql stable security invoker set search_path=pg_catalog,pu
  and exists(select 1 from public.trip_public_stops s where s.trip_id=b.id and s.stop_index=sb.hi and s.place_id=pb.destination_place_id)
  and p_quantity<=(select count(*) from public.available_trip_seats_v1(a.id,sa.lo,sa.hi) where available)
  and p_quantity<=(select count(*) from public.available_trip_seats_v1(b.id,sb.lo,sb.hi) where available)
+ and (not p_charter or (p_quantity=va.passenger_seats and p_quantity=vb.passenger_seats
+  and p_quantity=(select count(*) from public.available_trip_seats_v1(a.id,sa.lo,sa.hi) where available)
+  and p_quantity=(select count(*) from public.available_trip_seats_v1(b.id,sb.lo,sb.hi) where available)))
  order by a.departure_time,a.id limit 100;
 $$;
-revoke all on function public.search_tourism_roundtrip_v1(text,text,date,date,integer) from public,anon,authenticated;
+revoke all on function public.search_tourism_roundtrip_v1(text,text,date,date,integer,boolean) from public,anon,authenticated;
 grant execute on function public.search_tourism_roundtrip_v1(text,text,date,date,integer) to service_role;
 commit;
