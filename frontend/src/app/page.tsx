@@ -16,7 +16,7 @@ const modes:{id:Mode;title:string;desc:string;icon:string}[]=[{id:"passenger",ti
 const nav:{id:View;label:string;icon:string}[]=[{id:"home",label:"Trang chủ",icon:"⌂"},{id:"activity",label:"Chuyến của tôi",icon:"▤"},{id:"driver",label:"Đăng chuyến",icon:"＋"},{id:"account",label:"Tài khoản",icon:"◎"}];
 export default function Home(){
  const [mode,setMode]=useState<Mode>("passenger"),[view,setView]=useState<View>("home");
- const [origin,setOrigin]=useState(""),[destination,setDestination]=useState(""),[date,setDate]=useState(""),[quantity,setQuantity]=useState("1"),[volume,setVolume]=useState("0.1"),[round,setRound]=useState(false),[returnDate,setReturnDate]=useState("");
+ const [origin,setOrigin]=useState(""),[destination,setDestination]=useState(""),[date,setDate]=useState(""),[quantity,setQuantity]=useState("1"),[volume,setVolume]=useState("0.1"),[round,setRound]=useState(false),[returnDate,setReturnDate]=useState(""),[charter,setCharter]=useState(false);
  const [message,setMessage]=useState("");
  const [loading,setLoading]=useState(false);
  const [results,setResults]=useState<SearchTrip[]|null>(null);
@@ -29,7 +29,7 @@ export default function Home(){
  function changeMode(m:Mode){setMode(m);setQuantity("1");setRound(false);reset();}
  function go(v:View){setView(v);reset();}
  async function search(e:React.FormEvent){e.preventDefault();reset();if(!origin.trim()||!destination.trim()||normalizePlaceName(origin)===normalizePlaceName(destination)){setMessage("Vui lòng nhập hai địa điểm khác nhau.");return;}if(round&&mode==="tourism"&&returnDate<date){setMessage("Ngày về phải từ ngày đi trở đi.");return;}const controller=new AbortController();pending.current=controller;setLoading(true);
- const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,volume:mode==="cargo"?volume:undefined,returnDate:mode==="tourism"&&round?returnDate:undefined},{signal:controller.signal});
+ const status=await searchTrips(process.env.NEXT_PUBLIC_API_URL,{service:mode,origin:origin.trim(),destination:destination.trim(),date,quantity,volume:mode==="cargo"?volume:undefined,returnDate:mode==="tourism"&&round?returnDate:undefined,charter:mode==="tourism"&&round?charter:undefined},{signal:controller.signal});
  if(pending.current!==controller)return;
  pending.current=null;setLoading(false);
  if(typeof status!=="string"){setResults(status.trips);return;}
