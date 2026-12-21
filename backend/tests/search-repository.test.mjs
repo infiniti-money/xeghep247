@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lookupTrips} from '../src/search-repository.ts';
+import {lookupTrips,decodeSearchResults} from '../src/search-repository.ts';
 const q={service:'cargo',origin:'A',destination:'B',date:'2027-01-01',quantity:10,volume:1};
 const env={SEARCH_ENABLED:'true',SUPABASE_URL:'https://test-project.supabase.co',SUPABASE_SECRET_KEY:'sb_secret_test_only'};
 const row={id:'20000000-0000-0000-0000-000000000001',service:'cargo',departureTime:'2027-01-01T01:00:00Z',arrivalTime:'2027-01-01T03:00:00Z'};
@@ -27,8 +27,9 @@ test('tìm du lịch khứ hồi gọi RPC riêng và kiểm tra cả hai chuy�
  const query={service:'tourism',origin:'Hà Nội',destination:'Huế',date:'2027-01-01',returnDate:'2027-01-03',quantity:2,charter:true};
  const outbound={id:'20000000-0000-0000-0000-000000000011',service:'tourism',departureTime:'2027-01-01T01:00:00Z',arrivalTime:'2027-01-01T03:00:00Z',vehicleType:'limousine',stops:[{index:0,name:'Hà Nội'},{index:1,name:'Ninh Bình'}]};
  const back={id:'20000000-0000-0000-0000-000000000012',service:'tourism',departureTime:'2027-01-03T01:00:00Z',arrivalTime:'2027-01-03T03:00:00Z',vehicleType:'limousine',stops:[{index:0,name:'Huế'},{index:1,name:'Hà Nội'}]};
- const calls=[];
- const got=await lookupTrips(query,env,async(url,opts)=>{calls.push({url:String(url),body:JSON.parse(opts.body)});return Response.json({version:1,trips:[{...outbound,returnTrip:back,phone:'private'}]});});
+ const calls=[];const payload={version:1,trips:[{...outbound,returnTrip:back,phone:'private'}]};
+ assert.deepEqual(decodeSearchResults(payload,'tourism',true),{version:1,trips:[{...outbound,returnTrip:back}]});
+ const got=await lookupTrips(query,env,async(url,opts)=>{calls.push({url:String(url),body:JSON.parse(opts.body)});return Response.json(payload);});
  assert.equal(new URL(calls[0].url).pathname,'/rest/v1/rpc/search_tourism_roundtrip_v1');
  assert.deepEqual(calls[0].body,{p_origin:'Hà Nội',p_destination:'Huế',p_date:'2027-01-01',p_return_date:'2027-01-03',p_quantity:2,p_charter:true});
  assert.deepEqual(got,{version:1,trips:[{...outbound,returnTrip:back}]});
