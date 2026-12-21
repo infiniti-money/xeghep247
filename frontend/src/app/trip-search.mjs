@@ -40,6 +40,8 @@ function validSearchQuery(query) {
     const volume = Number(query.volume);
     if (quantity < 0.1 || quantity > 10000 || !Number.isFinite(volume) || volume < 0.01 || volume > 100000) return false;
   } else if (!Number.isInteger(quantity) || quantity < 1 || quantity > 16 || query.volume != null) return false;
+  if(query.charter!=null&&typeof query.charter!=="boolean")return false;
+  if(query.charter===true&&(query.service!=="tourism"||query.returnDate==null))return false;
   if (query.returnDate != null) {
     if (query.service !== "tourism" || !validDate(query.returnDate) || query.returnDate < query.date) return false;
   }
@@ -56,6 +58,7 @@ export async function searchTrips(base, query, {fetcher=fetch, timeoutMs=5000, s
   const target=new URL("/trips/search",url);
   for(const key of ["service","origin","destination","date","quantity"]) target.searchParams.set(key,String(query[key]));
   for(const key of ["volume","returnDate"]) if(query[key]!=null) target.searchParams.set(key,String(query[key]));
+  if(query.charter===true)target.searchParams.set("charter","true");
   const controller=new AbortController();
   const abort=()=>controller.abort();
   if(signal?.aborted) return "cancelled";
