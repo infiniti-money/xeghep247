@@ -206,3 +206,16 @@
 - Sửa route-swap.spec.ts: chờ từng input có giá trị đúng trước khi click đổi chiều.
 - Head đã xác nhận: 711c8ed1a52d066faa87e782b501f68d4db30874; CI frontend/backend/database pass (run 50841794900); Browser CI pass (run 50841794658), 72/72 E2E.
 - Không merge/deploy/release; PR #76 tiếp tục Draft.
+
+
+
+## Giai đoạn API sau UI — 21/12/2026
+- UI P4.1–P4.10 đã nghiệm thu trước khi mở API. API read integration hiện ở nhánh PR #76, chưa deploy.
+- Thêm backend/src/supabase-read.ts: Supabase RPC adapter cho trip_detail_v1, available_trip_seats_v1 và dashboard_summary_v1; giới hạn HTTPS project host, secret key server-side, timeout 3.5s, JSON content-type, fail-closed và DTO ghế chuẩn hóa.
+- Worker mặc định tự tạo detail/dashboard provider từ SUPABASE_URL + SUPABASE_SECRET_KEY. Không truyền secret sang client.
+- Thêm trip_detail_v1 vào tourism_availability.sql: chỉ đọc chuyến công khai, driver đã xác minh, điểm dừng lấy từ trip_public_stops/search_places, không trả địa chỉ riêng. Thu hồi quyền public/anon/authenticated; chỉ service_role được gọi.
+- Kiểm thử SQL xác minh chi tiết công khai, không lộ địa chỉ riêng, chuyến chưa công bố trả null và quyền RPC không mở cho authenticated.
+- Thêm frontend/src/app/supabase-session.mjs: đăng nhập/đăng xuất Supabase Auth bằng publishable key; token ở memory only. AccountPanel đã nối session provider và API base. Đăng ký cố ý bị khóa vì chưa có provisioning hồ sơ/role an toàn.
+- CI head 255f0ec72021497da37ca01cf6fb4d8769898690: frontend/backend/database pass; 73 frontend unit tests pass; backend 59 tests pass; Browser CI 72/72 E2E pass.
+- Chưa áp dụng migration lên Supabase hosted, chưa cấu hình secret/public env trên Cloudflare Pages/Workers, chưa deploy. PR #76 vẫn Draft.
+- API còn mở: tìm du lịch khứ hồi (hiện fail-closed nếu returnDate), dashboard danh sách phương tiện/giấy tờ, signed URL tài liệu private, role nhà xe riêng và profile provisioning. Cần hoàn tất local Supabase migration + test trước khi xin quyền triển khai hosted.
