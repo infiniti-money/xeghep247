@@ -54,3 +54,23 @@ test("Giao diện tìm chuyến chuyển đổi đúng ba dịch vụ và không
  const dimensions=await page.locator("html").evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
 });
+
+test("Dashboard nhà xe hiển thị phương tiện và giấy tờ ở trạng thái rỗng, khóa thao tác",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("navigation",{name:"Điều hướng chính"}).getByRole("button",{name:"Đăng chuyến",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Bảng điều khiển tài xế / nhà xe"})).toBeVisible();
+ await expect(page.getByText("Chưa có dữ liệu được máy chủ xác minh.").first()).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Hồ sơ và giấy tờ phương tiện"})).toBeVisible();
+ for(const name of ["Đăng ký xe","Bảo hiểm trách nhiệm dân sự","Đăng kiểm","Giấy phép lái xe"]){
+  await expect(page.getByText(name,{exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Tải lên "+name+" · chưa sẵn sàng"})).toBeDisabled();
+ }
+ await expect(page.getByRole("button",{name:"Thêm phương tiện"})).toBeDisabled();
+});
+test("P4 responsive không tràn ngang ở 390, 768 và 1440px",async({page})=>{
+ await page.goto("/");
+ for(const width of [390,768,1440]){
+  await page.setViewportSize({width,height:900});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ }
+});
