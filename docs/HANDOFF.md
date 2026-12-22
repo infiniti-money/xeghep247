@@ -170,3 +170,12 @@
 - Commit: `14a221d5962a129d96100cc2a3da19fbadc33be4` (logic); `b2138cb3061139ae44434fad3db0a105fb0cc75c` (test).
 - Chưa có kết quả CI trên SHA mới tại thời điểm ghi; không tuyên bố PASS. Browser E2E trước đó thành công trên SHA cũ không thay thế CI frontend.
 - Không thay đổi endpoint Worker, Supabase, secrets, RLS, dữ liệu hoặc giao dịch. Chỉ báo sẵn sàng khi health contract xác nhận đầy đủ.
+
+
+## Phiên siết kiểm tra địa điểm tìm chuyến — 22/12/2026 (UTC+7)
+- Nền main: `d76fce12ba694c59656353ebbf742a19c65001a2`.
+- Nhánh: `fix/p4-search-place-token-validation-20261222`.
+- Thay đổi: `frontend/src/app/trip-search.mjs` từ chối điểm đi/đến chỉ gồm dấu câu hoặc ký hiệu; kiểm tra token chữ/số sau chuẩn hóa Unicode NFKC. Không thay đổi API, dữ liệu, xác thực hoặc giao dịch.
+- Hồi quy: `frontend/tests/trip-search.test.mjs` thêm ca điểm đi `---` và điểm đến `!!!`; đảm bảo không phát sinh request mạng khi dữ liệu sai.
+- Chưa có kết quả CI tại thời điểm tạo nhánh; không tuyên bố PASS. Chỉ xem xét merge sau khi CI đúng SHA đạt, đủ review và GitHub cho phép.
+- Rollback: revert PR riêng nếu phát hiện địa danh hợp lệ bị từ chối.

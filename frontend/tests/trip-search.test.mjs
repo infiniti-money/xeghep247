@@ -78,6 +78,8 @@ test("kiểm tra đầu vào trước mạng: ngày lịch, địa điểm tươ
   {...query,date:"2027-02-29"},
   {...query,origin:"  Hà Nội ",destination:"ha noi"},
   {...query,origin:"x".repeat(161)},
+  {...query,origin:"---"},
+  {...query,destination:"!!!"},
   {...query,quantity:"1.5"},
   {...query,quantity:"17"},
   {...query,service:"unknown"},
