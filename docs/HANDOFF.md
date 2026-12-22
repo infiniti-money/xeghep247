@@ -219,3 +219,15 @@
 - CI head 255f0ec72021497da37ca01cf6fb4d8769898690: frontend/backend/database pass; 73 frontend unit tests pass; backend 59 tests pass; Browser CI 72/72 E2E pass.
 - Chưa áp dụng migration lên Supabase hosted, chưa cấu hình secret/public env trên Cloudflare Pages/Workers, chưa deploy. PR #76 vẫn Draft.
 - API còn mở: tìm du lịch khứ hồi (hiện fail-closed nếu returnDate), dashboard danh sách phương tiện/giấy tờ, signed URL tài liệu private, role nhà xe riêng và profile provisioning. Cần hoàn tất local Supabase migration + test trước khi xin quyền triển khai hosted.
+
+
+## P4 — Tối ưu hộp thoại, cuộn và thao tác cảm ứng iPhone (22/12/2026, UTC+7)
+- Nhánh: `feat/p4-vehicle-layout-draft-20261221`; SHA nền của lượt: `cb7845949e7de73f7d11de433ee5f3aa4c9a20d5`.
+- Commit mã: `6499a63a7fed8820667aed1d75166686d3056db6`.
+- Tệp: `frontend/src/app/globals.css`.
+- Thay đổi: giới hạn kích thước hộp thoại theo viewport động `100dvh` và safe-area; cuộn dọc độc lập, `overscroll-behavior: contain`, `-webkit-overflow-scrolling: touch`; chống tràn ngang; nút và trường nhập đạt vùng chạm tối thiểu 44px; xếp hành động thành một cột trên màn hình hẹp; giảm hiệu ứng backdrop khi người dùng yêu cầu giảm chuyển động.
+- Lý do: tránh hộp thoại bị khuất bởi thanh địa chỉ/home indicator iOS, cuộn nền ngoài ý muốn và nút thao tác quá nhỏ.
+- Kiểm thử: chưa chạy cục bộ trong phiên này; cần CI build, Chromium/WebKit và E2E viewport iPhone trên đúng SHA mới. Không tuyên bố đã nghiệm thu.
+- Việc chưa làm: kiểm thử Safari/iPhone thiết bị thật; kiểm tra tương tác focus/đóng dialog trong các luồng thực tế; tiếp tục P3 quản trị/API và P0 độc lập.
+- Khôi phục: revert commit `6499a63a7fed8820667aed1d75166686d3056db6` nếu phát hiện hồi quy bố cục hoặc cuộn.
+- PR đang tiếp tục: #76; chưa merge, chưa deploy.
