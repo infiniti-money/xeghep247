@@ -43,3 +43,19 @@ test('API tìm chuyến đồng bộ giới hạn sức chứa với giao diện
  assert.equal(parseSearch(url({service:'cargo',volume:'0.01',quantity:'10000'})).quantity,10000);
  assert.equal(parseSearch(url({service:'tourism',quantity:'16'})).quantity,16);
 });
+
+
+test('Worker từ chối địa điểm chỉ có dấu câu sau chuẩn hóa Unicode',()=>{
+ for(const origin of ['---','!!!','！？','…'])assert.equal(parseSearch(url({origin})),null);
+ for(const destination of ['---','!!!','！？','…'])assert.equal(parseSearch(url({destination})),null);
+ assert.equal(parseSearch(url({origin:'Hà Nội 2',destination:'Hải Phòng'})).origin,'Hà Nội 2');
+ assert.equal(parseSearch(url({origin:'１２３',destination:'Hải Phòng'})).origin,'１２３');
+});
+
+test('Worker trả 400 cho địa điểm chỉ có dấu câu và không gọi provider',async()=>{
+ for(const params of [{origin:'---'},{destination:'!!!'}]){
+  const response=await worker.fetch(new Request(url(params)));
+  assert.equal(response.status,400);
+  assert.deepEqual(await response.json(),{error:'invalid_search'});
+ }
+});

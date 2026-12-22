@@ -77,3 +77,6 @@ P3/P4 (22/12/2026): Hợp đồng health phía giao diện chỉ chấp nhận s
 
 
 P4 (22/12/2026): Tăng cường kiểm tra điểm đi/đến trước khi gọi API: sau chuẩn hóa Unicode NFKC, mỗi địa điểm phải có ít nhất một ký tự chữ hoặc số; từ chối chuỗi chỉ chứa dấu câu/ký hiệu để tránh truy vấn vô nghĩa. Bổ sung kiểm thử hồi quy, không thay đổi hợp đồng API hoặc dữ liệu production. Chờ CI trên PR; không mở giao dịch.
+
+
+P3/P4 (22/12/2026): Đồng bộ kiểm tra địa danh ở Worker với giao diện: từ chối điểm đi/đến chỉ gồm dấu câu hoặc ký hiệu sau chuẩn hóa Unicode NFKC; giữ nguyên địa danh có chữ/số Unicode. Bổ sung kiểm thử HTTP 400 và bảo đảm không gọi provider khi đầu vào sai. Đây là kiểm tra biên API, không thay thế truy vấn PostGIS/RLS hoặc cấu hình Supabase; chưa mở tìm kiếm production.

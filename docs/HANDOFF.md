@@ -179,3 +179,13 @@
 - Hồi quy: `frontend/tests/trip-search.test.mjs` thêm ca điểm đi `---` và điểm đến `!!!`; đảm bảo không phát sinh request mạng khi dữ liệu sai.
 - Chưa có kết quả CI tại thời điểm tạo nhánh; không tuyên bố PASS. Chỉ xem xét merge sau khi CI đúng SHA đạt, đủ review và GitHub cho phép.
 - Rollback: revert PR riêng nếu phát hiện địa danh hợp lệ bị từ chối.
+
+
+## P3 — Đồng bộ xác thực địa danh ở Worker (22/12/2026, UTC+7)
+- Nền main đã xác minh sau PR #79: `318a23ca8881b96952e38e5ad40704bf631c01eb`.
+- Nhánh: `fix/p3-worker-search-place-token-validation-20261222`.
+- `backend/src/search.ts`: bổ sung kiểm tra có ít nhất một ký tự chữ/số Unicode sau NFKC cho cả điểm đi và điểm đến; giữ giới hạn độ dài và so sánh địa danh đã chuẩn hóa.
+- `backend/tests/search.test.mjs`: bổ sung ca dấu câu ASCII/Unicode, chữ số fullwidth, và HTTP 400 khi địa điểm sai.
+- Cập nhật `docs/ROADMAP.md`. Chưa chạy test cục bộ trong connector; phải chờ CI backend/frontend/database và browser trên đúng head SHA. Không tuyên bố PASS, không merge trước CI.
+- Không thay schema, RPC, RLS, secrets hoặc dữ liệu production; tìm kiếm thật vẫn đóng an toàn nếu Supabase chưa cấu hình.
+- Rollback: revert PR nếu địa danh hợp lệ bị từ chối.

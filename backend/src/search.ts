@@ -1,5 +1,6 @@
 export type Search = { service: 'cargo'|'passenger'|'tourism'; origin: string; destination: string; date: string; quantity: number; volume?: number; returnDate?: string };
 const placeKey=(value:string)=>value.normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();
+const hasPlaceNameToken=(value:string)=>/[\p{L}\p{N}]/u.test(value.normalize('NFKC'));
 const validDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(new Date(value+'T00:00:00Z').getTime())&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
 export function parseSearch(url: URL): Search | null {
  const p=url.searchParams;
@@ -10,7 +11,7 @@ export function parseSearch(url: URL): Search | null {
  if(service!=='cargo'&&service!=='passenger'&&service!=='tourism') return null;
  const origin=(p.get('origin')??'').trim(), destination=(p.get('destination')??'').trim();
  const date=p.get('date')??'', raw=p.get('quantity')??'';
- if(!origin||!destination||origin.length>120||destination.length>120||placeKey(origin)===placeKey(destination)) return null;
+ if(!origin||!destination||origin.length>120||destination.length>120||!hasPlaceNameToken(origin)||!hasPlaceNameToken(destination)||placeKey(origin)===placeKey(destination)) return null;
  if(!validDate(date)||!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
  const quantity=Number(raw);
  const maxQuantity=service==='cargo'?10000:16;
