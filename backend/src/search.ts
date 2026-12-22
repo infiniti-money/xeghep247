@@ -10,7 +10,7 @@ export function parseSearch(url: URL): Search | null {
  if(service!=='cargo'&&service!=='passenger'&&service!=='tourism') return null;
  const origin=(p.get('origin')??'').trim(), destination=(p.get('destination')??'').trim();
  const date=p.get('date')??'', raw=p.get('quantity')??'';
- if(!origin||!destination||origin.length>120||destination.length>120||placeKey(origin)===placeKey(destination)) return null;
+ if(!origin||!destination||origin.length>120||destination.length>120||!hasPlaceNameToken(origin)||!hasPlaceNameToken(destination)||placeKey(origin)===placeKey(destination)) return null;
  if(!validDate(date)||!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
  const quantity=Number(raw);
  const maxQuantity=service==='cargo'?10000:16;
